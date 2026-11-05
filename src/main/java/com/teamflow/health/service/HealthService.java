@@ -1,5 +1,6 @@
 package com.teamflow.health.service;
 
+import com.teamflow.health.dto.HealthMessageRequest;
 import com.teamflow.health.dto.HealthResponse;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -35,5 +36,9 @@ public class HealthService {
 
     public String getHealthMessage() {
         return healthMessageProvider.getMessage();
+    }
+
+    public String echoMessage(String message) {
+        return message;
     }
 }
