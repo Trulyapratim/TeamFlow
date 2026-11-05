@@ -2,6 +2,7 @@ package com.teamflow.common.exception;
 
 import com.teamflow.common.response.ApiErrorResponse;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -36,6 +37,19 @@ public class GlobalExceptionHandler {
                 "Validation Failed",
                 "Please correct the invalid fields",
                 fieldErrors
+        );
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> handleMalformedJson(HttpMessageNotReadableException ex) {
+
+        ApiErrorResponse response = new ApiErrorResponse(
+                400,
+                "Malformed JSON",
+                "Please provide a valid JSON request body",
+                java.util.Collections.emptyMap()
         );
 
         return ResponseEntity.badRequest().body(response);
