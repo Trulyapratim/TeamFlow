@@ -1,10 +1,13 @@
 
 package com.teamflow.project.entity;
 
+import com.teamflow.employee.entity.Employee;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "project")
@@ -113,6 +116,36 @@ public class Project {
 
     public void setStatus(ProjectStatus status) {
         this.status = status;
+    }
+
+    // Bi - directional helper method
+// ... existing fields ...
+
+    @ManyToMany
+    @JoinTable(
+            name = "employee_project",
+            joinColumns = @JoinColumn(name = "project_id"),
+            inverseJoinColumns = @JoinColumn(name = "employee_id"),
+            uniqueConstraints = @UniqueConstraint(
+                    columnNames = {"project_id", "employee_id"}
+            )
+    )
+    private Set<Employee> employees = new HashSet<>();
+
+    public Set<Employee> getEmployees() {
+        return employees;
+    }
+
+    // Helper method to keep both sides of the relationship in sync
+    public void removeEmployee(Employee employee) {
+        this.employees.remove(employee);
+        employee.getProjects().remove(this);
+    }
+
+    // (Also add addEmployee if you are building the allocation feature next!)
+    public void addEmployee(Employee employee) {
+        this.employees.add(employee);
+        employee.getProjects().add(this);
     }
 
     @Override

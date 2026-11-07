@@ -1,6 +1,7 @@
 
 package com.teamflow.project.controller;
 
+import com.teamflow.allocation.exception.AllocationConflictException;
 import com.teamflow.project.dto.*;
 import com.teamflow.project.entity.ProjectStatus;
 import com.teamflow.project.service.ProjectService;
@@ -192,5 +193,69 @@ class ProjectControllerTest {
 
         mockMvc.perform(delete("/api/projects/99"))
                 .andExpect(status().isNotFound());
+    }
+
+   // Assignment succeeds — 204
+    @Test
+    void assignEmployee_shouldReturn204WhenSuccessful() throws Exception {
+        when(projectService.assignEmployeeToProject(1L, 10L))
+                .thenReturn(true);
+
+        mockMvc.perform(put("/api/projects/1/employees/10"))
+                .andExpect(status().isNoContent());
+
+        verify(projectService).assignEmployeeToProject(1L, 10L);
+    }
+
+    // Assignment fails 404
+    @Test
+    void assignEmployee_shouldReturn404WhenResourceDoesNotExist() throws Exception {
+        when(projectService.assignEmployeeToProject(1L, 10L))
+                .thenReturn(false);
+
+        mockMvc.perform(put("/api/projects/1/employees/10"))
+                .andExpect(status().isNotFound());
+    }
+
+    // Removal succucssed 204
+    @Test
+    void removeEmployee_shouldReturn204WhenSuccessful() throws Exception {
+        when(projectService.removeEmployeeFromProject(1L, 10L))
+                .thenReturn(true);
+
+        mockMvc.perform(delete("/api/projects/1/employees/10"))
+                .andExpect(status().isNoContent());
+
+        verify(projectService).removeEmployeeFromProject(1L, 10L);
+    }
+
+    // Removal fails 404
+    @Test
+    void removeEmployee_shouldReturn404WhenResourceDoesNotExist() throws Exception {
+        when(projectService.removeEmployeeFromProject(1L, 10L))
+                .thenReturn(false);
+
+        mockMvc.perform(delete("/api/projects/1/employees/10"))
+                .andExpect(status().isNotFound());
+    }
+
+
+    @Test
+    void assignEmployee_shouldReturn409WhenProjectIsFull()
+            throws Exception {
+
+        when(projectService.assignEmployeeToProject(1L, 11L))
+                .thenThrow(new AllocationConflictException(
+                        "Project has reached its maximum team size of 1"
+                ));
+
+        mockMvc.perform(put("/api/projects/1/employees/11"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.error").value("Allocation Conflict"))
+                .andExpect(jsonPath("$.message")
+                        .value("Project has reached its maximum team size of 1"));
+
+        verify(projectService).assignEmployeeToProject(1L, 11L);
     }
 }

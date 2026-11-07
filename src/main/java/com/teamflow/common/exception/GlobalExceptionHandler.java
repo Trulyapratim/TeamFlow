@@ -1,5 +1,6 @@
 package com.teamflow.common.exception;
 
+import com.teamflow.allocation.exception.AllocationConflictException;
 import com.teamflow.common.response.ApiErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -69,5 +70,21 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
+
+    @ExceptionHandler(AllocationConflictException.class)
+    public ResponseEntity<ApiErrorResponse> handleAllocationConflict(
+            AllocationConflictException ex) {
+
+        ApiErrorResponse error = new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Allocation Conflict",
+                ex.getMessage(),
+                Map.of()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(error);
     }
 }

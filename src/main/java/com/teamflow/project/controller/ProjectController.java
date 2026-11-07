@@ -81,4 +81,39 @@ public class ProjectController {
 
         return ResponseEntity.notFound().build();
     }
+
+    //  For assignment of the employee to project
+
+    @PutMapping("/{projectId}/employees/{employeeId}")
+    public ResponseEntity<Void> assignEmployee(
+            @PathVariable Long projectId,
+            @PathVariable Long employeeId
+    ) {
+        boolean assigned = projectService.assignEmployeeToProject(
+                projectId, employeeId
+        );
+
+        if (!assigned) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.noContent().build();
+    }
+
+    // to remove assigned employee from project
+    @DeleteMapping("/{projectId}/employees/{employeeId}")
+    public ResponseEntity<Void> removeEmployee(
+            @PathVariable Long projectId,
+            @PathVariable Long employeeId
+    ) {
+        boolean removed = projectService.removeEmployeeFromProject(
+                projectId, employeeId
+        );
+
+        if (!removed) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.noContent().build();
+    }
 }

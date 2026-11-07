@@ -1,8 +1,11 @@
 package com.teamflow.employee.entity;
 
+import com.teamflow.project.entity.Project;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "employees")
@@ -19,6 +22,9 @@ public class Employee {
     @Column(nullable = false,
             precision = 12, scale = 2)
     private BigDecimal salary;
+
+    @ManyToMany(mappedBy = "employees", fetch = FetchType.LAZY)
+    private Set<Project> projects = new HashSet<>();
 
     protected Employee(){
 
@@ -67,8 +73,24 @@ public class Employee {
         return salary;
     }
 
+
+
+    public Set<Project> getProjects() {
+        return projects;
+    }
+
     public void setSalary(BigDecimal salary) {
         this.salary = salary;
+    }
+
+    // Bi-directional Helper method
+
+    public void addProject(Project project) {
+        project.addEmployee(this);
+    }
+
+    public void removeProject(Project project) {
+        project.removeEmployee(this);
     }
 
     @Override

@@ -13,12 +13,17 @@ package com.teamflow.project.service;
 //       ↓
 //Convert Saved Entity → Response DTO
 
+import com.teamflow.allocation.exception.AllocationConflictException;
+import com.teamflow.employee.entity.Employee;
+import com.teamflow.employee.repository.EmployeeRepository;
 import com.teamflow.project.dto.ProjectCreateRequest;
 import com.teamflow.project.dto.ProjectResponse;
 import com.teamflow.project.dto.ProjectUpdateRequest;
 import com.teamflow.project.entity.Project;
+import com.teamflow.project.entity.ProjectStatus;
 import com.teamflow.project.repository.ProjectRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,9 +32,11 @@ import java.util.Optional;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final EmployeeRepository employeeRepository;
 
-    public ProjectService(ProjectRepository projectRepository) {
+    public ProjectService(ProjectRepository projectRepository, EmployeeRepository employeeRepository) {
         this.projectRepository = projectRepository;
+        this.employeeRepository = employeeRepository;
     }
 
     // Create project
@@ -111,5 +118,71 @@ public class ProjectService {
                 project.getMaxTeamSize(),
                 project.getStatus()
         );
+    }
+
+
+    @Transactional
+    public boolean assignEmployeeToProject(Long projectId, Long employeeId) {
+        var projectOptional = projectRepository.findById(projectId);
+        var employeeOptional = employeeRepository.findById(employeeId);
+
+        if (projectOptional.isEmpty() || employeeOptional.isEmpty()) {
+            return false;
+        }
+
+        Project project = projectOptional.get();
+        Employee employee = employeeOptional.get();
+
+        boolean alreadyAssigned = project.getEmployees().stream()
+                .anyMatch(existing -> employeeId.equals(existing.getId()));
+
+// Preserve idempotent assignment behaviour
+        if (alreadyAssigned) {
+            return true;
+        }
+
+// Reject new assignments to completed projects
+        if (project.getStatus() == ProjectStatus.COMPLETED) {
+            throw new AllocationConflictException(
+                    "Cannot assign employees to a completed project."
+            );
+        }
+
+// Check project capacity
+        int currentTeamSize = project.getEmployees().size();
+
+        if (currentTeamSize >= project.getMaxTeamSize()) {
+            throw new AllocationConflictException(
+                    "Project has reached its maximum team size of "
+                            + project.getMaxTeamSize()
+            );
+        }
+
+        project.addEmployee(employee);
+
+        return true;
+    }
+
+    @Transactional
+    public boolean removeEmployeeFromProject(Long projectId, Long employeeId) {
+        var projectOptional = projectRepository.findById(projectId);
+        var employeeOptional = employeeRepository.findById(employeeId);
+
+        if (projectOptional.isEmpty() || employeeOptional.isEmpty()) {
+            return false;
+        }
+
+        Project project = projectOptional.get();
+
+        Employee assignedEmployee = project.getEmployees().stream()
+                .filter(existing -> employeeId.equals(existing.getId()))
+                .findFirst()
+                .orElse(null);
+
+        if (assignedEmployee != null) {
+            project.removeEmployee(assignedEmployee);
+        }
+
+        return true;
     }
 }

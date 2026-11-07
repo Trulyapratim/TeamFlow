@@ -5,7 +5,9 @@ import com.teamflow.employee.dto.EmployeeResponse;
 import com.teamflow.employee.dto.EmployeeUpdateRequest;
 import com.teamflow.employee.entity.Employee;
 import com.teamflow.employee.repository.EmployeeRepository;
+import com.teamflow.project.entity.Project;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -91,13 +93,24 @@ public class EmployeeService {
     }
 
     // to delete the employee
+    @Transactional
     public boolean deleteEmployeeById(Long id) {
 
-        if (!employeeRepository.existsById(id)) {
+        Employee employee = employeeRepository.findById(id)
+                .orElse(null);
+
+        if (employee == null) {
             return false;
         }
 
-        employeeRepository.deleteById(id);
+        for (Project project : employee.getProjects()) {
+            project.getEmployees().remove(employee);
+        }
+
+        employee.getProjects().clear();
+
+        employeeRepository.delete(employee);
+
         return true;
     }
 }

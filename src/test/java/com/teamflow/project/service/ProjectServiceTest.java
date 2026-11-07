@@ -1,6 +1,9 @@
 
 package com.teamflow.project.service;
 
+import com.teamflow.allocation.exception.AllocationConflictException;
+import com.teamflow.employee.entity.Employee;
+import com.teamflow.employee.repository.EmployeeRepository;
 import com.teamflow.project.dto.ProjectCreateRequest;
 import com.teamflow.project.dto.ProjectResponse;
 import com.teamflow.project.dto.ProjectUpdateRequest;
@@ -27,8 +30,10 @@ class ProjectServiceTest {
         ProjectRepository repository =
                 mock(ProjectRepository.class);
 
-        ProjectService service =
-                new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         ProjectCreateRequest request =
                 new ProjectCreateRequest(
@@ -82,7 +87,10 @@ class ProjectServiceTest {
 
         // Arrange
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         Project project1 = new Project(
                 "TeamFlow",
@@ -123,8 +131,10 @@ class ProjectServiceTest {
 
         // Arrange
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
-
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
         Project project = new Project(
                 "TeamFlow",
                 "Internal",
@@ -154,7 +164,10 @@ class ProjectServiceTest {
 
         // Arrange
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         when(repository.findById(99L))
                 .thenReturn(Optional.empty());
@@ -173,7 +186,10 @@ class ProjectServiceTest {
 
         // Arrange
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         Project project = new Project(
                 "Old Project",
@@ -219,7 +235,10 @@ class ProjectServiceTest {
     void updateProject_shouldReturnEmptyWhenNotFound() {
 
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         ProjectUpdateRequest request = new ProjectUpdateRequest(
                 "Updated Project",
@@ -246,7 +265,10 @@ class ProjectServiceTest {
     void deleteProject_shouldDeleteWhenFound() {
 
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         when(repository.existsById(1L)).thenReturn(true);
 
@@ -260,7 +282,10 @@ class ProjectServiceTest {
     void deleteProject_shouldReturnFalseWhenNotFound() {
 
         ProjectRepository repository = mock(ProjectRepository.class);
-        ProjectService service = new ProjectService(repository);
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
 
         when(repository.existsById(99L)).thenReturn(false);
 
@@ -269,5 +294,304 @@ class ProjectServiceTest {
         assertFalse(result);
 
         verify(repository, never()).deleteById(99L);
+    }
+
+
+
+    @Test
+    void assignEmployeeToProject_shouldUpdateBothSidesOfRelationship() {
+        ProjectRepository projectRepository = mock(ProjectRepository.class);
+        EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                5,
+                ProjectStatus.PLANNED
+        );
+        project.setId(1L);
+
+        Employee employee = new Employee(
+                "Aman",
+                "aman@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        employee.setId(10L);
+
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
+
+        boolean result = service.assignEmployeeToProject(1L, 10L);
+
+        assertTrue(result);
+        assertTrue(project.getEmployees().contains(employee));
+        assertTrue(employee.getProjects().contains(project));
+        assertEquals(1, project.getEmployees().size());
+        assertEquals(1, employee.getProjects().size());
+    }
+
+    @Test
+    void assignEmployeeToProject_shouldNotCreateDuplicateAssignment() {
+        ProjectRepository projectRepository = mock(ProjectRepository.class);
+        EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                5,
+                ProjectStatus.PLANNED
+        );
+        project.setId(1L);
+
+        Employee employee = new Employee(
+                "Aman",
+                "aman@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        employee.setId(10L);
+
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
+
+        boolean firstResult = service.assignEmployeeToProject(1L, 10L);
+        boolean secondResult = service.assignEmployeeToProject(1L, 10L);
+
+        assertTrue(firstResult);
+        assertTrue(secondResult);
+        assertEquals(1, project.getEmployees().size());
+        assertEquals(1, employee.getProjects().size());
+    }
+
+    @Test
+    void removeEmployeeFromProject_shouldUpdateBothSidesOfRelationship() {
+        ProjectRepository projectRepository = mock(ProjectRepository.class);
+        EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                5,
+                ProjectStatus.PLANNED
+        );
+        project.setId(1L);
+
+        Employee employee = new Employee(
+                "Aman",
+                "aman@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        employee.setId(10L);
+
+        project.addEmployee(employee);
+
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
+
+        boolean result = service.removeEmployeeFromProject(1L, 10L);
+
+        assertTrue(result);
+        assertFalse(project.getEmployees().contains(employee));
+        assertFalse(employee.getProjects().contains(project));
+        assertTrue(project.getEmployees().isEmpty());
+        assertTrue(employee.getProjects().isEmpty());
+    }
+
+
+    @Test
+    void assignEmployeeToProject_shouldReturnFalseWhenProjectDoesNotExist() {
+        ProjectRepository projectRepository = mock(ProjectRepository.class);
+        EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Employee employee = new Employee(
+                "Aman",
+                "aman@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+
+        when(projectRepository.findById(1L)).thenReturn(Optional.empty());
+        when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
+
+        boolean result = service.assignEmployeeToProject(1L, 10L);
+
+        assertFalse(result);
+    }
+
+    @Test
+    void assignEmployeeToProject_shouldReturnFalseWhenEmployeeDoesNotExist() {
+        ProjectRepository projectRepository = mock(ProjectRepository.class);
+        EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                5,
+                ProjectStatus.PLANNED
+        );
+
+        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(employeeRepository.findById(10L)).thenReturn(Optional.empty());
+
+        boolean result = service.assignEmployeeToProject(1L, 10L);
+
+        assertFalse(result);
+        assertTrue(project.getEmployees().isEmpty());
+    }
+
+    @Test
+    void assignEmployeeToProject_shouldRejectWhenProjectIsFull() {
+
+        // Arrange
+        ProjectRepository projectRepository =
+                mock(ProjectRepository.class);
+
+        EmployeeRepository employeeRepository =
+                mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                1,
+                ProjectStatus.PLANNED
+        );
+        project.setId(1L);
+
+        Employee existingEmployee = new Employee(
+                "Existing Employee",
+                "existing@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        existingEmployee.setId(10L);
+
+        Employee newEmployee = new Employee(
+                "New Employee",
+                "new@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        newEmployee.setId(11L);
+
+        // Fill the project to capacity
+        project.addEmployee(existingEmployee);
+
+        when(projectRepository.findById(1L))
+                .thenReturn(Optional.of(project));
+
+        when(employeeRepository.findById(11L))
+                .thenReturn(Optional.of(newEmployee));
+
+        // Act + Assert
+        assertThrows(
+                AllocationConflictException.class,
+                () -> service.assignEmployeeToProject(1L, 11L)
+        );
+
+        // Existing assignment must remain unchanged
+        assertEquals(1, project.getEmployees().size());
+
+        assertFalse(
+                project.getEmployees().contains(newEmployee)
+        );
+
+        assertFalse(
+                newEmployee.getProjects().contains(project)
+        );
+    }
+
+
+    @Test
+    void assignEmployeeToProject_shouldRejectWhenProjectIsCompleted() {
+
+        // Arrange
+        ProjectRepository projectRepository =
+                mock(ProjectRepository.class);
+
+        EmployeeRepository employeeRepository =
+                mock(EmployeeRepository.class);
+
+        ProjectService service = new ProjectService(
+                projectRepository,
+                employeeRepository
+        );
+
+        Project project = new Project(
+                "Completed Project",
+                "TeamFlow",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                5,
+                ProjectStatus.COMPLETED
+        );
+
+        project.setId(1L);
+
+        Employee employee = new Employee(
+                "New Employee",
+                "new@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+
+        employee.setId(11L);
+
+        when(projectRepository.findById(1L))
+                .thenReturn(Optional.of(project));
+
+        when(employeeRepository.findById(11L))
+                .thenReturn(Optional.of(employee));
+
+        // Act + Assert
+        assertThrows(
+                AllocationConflictException.class,
+                () -> service.assignEmployeeToProject(1L, 11L)
+        );
+
+        // No relationship should be created
+        assertTrue(project.getEmployees().isEmpty());
+        assertTrue(employee.getProjects().isEmpty());
     }
 }

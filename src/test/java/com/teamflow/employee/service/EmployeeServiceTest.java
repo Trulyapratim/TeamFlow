@@ -6,12 +6,16 @@ import com.teamflow.employee.dto.EmployeeCreateRequest;
 import com.teamflow.employee.dto.EmployeeResponse;
 import com.teamflow.employee.entity.Employee;
 
+import com.teamflow.project.entity.Project;
+import com.teamflow.project.entity.ProjectStatus;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -235,17 +239,40 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void deleteEmployee_shouldDeleteWhenFound() {
+    void deleteEmployee_shouldRemoveAssociationsAndDeleteEmployee() {
 
         EmployeeRepository repository = mock(EmployeeRepository.class);
         EmployeeService service = new EmployeeService(repository);
 
-        when(repository.existsById(1L)).thenReturn(true);
+        Employee employee = new Employee(
+                "Aman",
+                "aman@example.com",
+                "Developer",
+                new BigDecimal("50000.00")
+        );
+        employee.setId(1L);
+
+        Project project = new Project(
+                "Test Project",
+                "TeamFlow",
+                LocalDate.now(),
+                new BigDecimal("10000.00"),
+                2,
+                ProjectStatus.PLANNED
+        );
+
+        project.addEmployee(employee);
+
+        when(repository.findById(1L))
+                .thenReturn(Optional.of(employee));
 
         boolean result = service.deleteEmployeeById(1L);
 
         assertTrue(result);
-        verify(repository).deleteById(1L);
+        assertTrue(project.getEmployees().isEmpty());
+        assertTrue(employee.getProjects().isEmpty());
+
+        verify(repository).delete(employee);
     }
 
     @Test
@@ -254,12 +281,15 @@ class EmployeeServiceTest {
         EmployeeRepository repository = mock(EmployeeRepository.class);
         EmployeeService service = new EmployeeService(repository);
 
-        when(repository.existsById(99L)).thenReturn(false);
+        when(repository.findById(99L))
+                .thenReturn(Optional.empty());
 
         boolean result = service.deleteEmployeeById(99L);
 
         assertFalse(result);
-        verify(repository, never()).deleteById(99L);
+
+        verify(repository).findById(99L);
+        verify(repository, never()).delete(any(Employee.class));
     }
 
 }
