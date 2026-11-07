@@ -67,6 +67,7 @@ public class EmployeeService {
                 ));
     }
 
+    // update Employee
     public Optional<EmployeeResponse> updateEmployee(Long id, EmployeeUpdateRequest request) {
         return employeeRepository.findById(id).map(existingEmployee -> {
             // Step 1: Update the fields using setters
