@@ -73,13 +73,25 @@ public class ProjectService {
     }
 
     // Update project
+    @Transactional
     public Optional<ProjectResponse> updateProject(
             Long id,
             ProjectUpdateRequest request
     ) {
 
-        return projectRepository.findById(id)
+        return projectRepository.findByIdForUpdate(id)
                 .map(existingProject -> {
+
+                    int currentTeamSize =
+                            existingProject.getEmployees().size();
+
+                    // Validate capacity before modifying the project
+                    if (request.maxTeamSize() < currentTeamSize) {
+                        throw new AllocationConflictException(
+                                "Maximum team size cannot be lower than "
+                                        + "the current number of assigned employees."
+                        );
+                    }
 
                     existingProject.setProjectName(request.projectName());
                     existingProject.setClientName(request.clientName());
@@ -123,7 +135,7 @@ public class ProjectService {
 
     @Transactional
     public boolean assignEmployeeToProject(Long projectId, Long employeeId) {
-        var projectOptional = projectRepository.findById(projectId);
+        var projectOptional = projectRepository.findByIdForUpdate(projectId);
         var employeeOptional = employeeRepository.findById(employeeId);
 
         if (projectOptional.isEmpty() || employeeOptional.isEmpty()) {
@@ -165,8 +177,12 @@ public class ProjectService {
 
     @Transactional
     public boolean removeEmployeeFromProject(Long projectId, Long employeeId) {
-        var projectOptional = projectRepository.findById(projectId);
-        var employeeOptional = employeeRepository.findById(employeeId);
+
+        var projectOptional =
+                projectRepository.findByIdForUpdate(projectId);
+
+        var employeeOptional =
+                employeeRepository.findById(employeeId);
 
         if (projectOptional.isEmpty() || employeeOptional.isEmpty()) {
             return false;
@@ -185,4 +201,6 @@ public class ProjectService {
 
         return true;
     }
+
+
 }

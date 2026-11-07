@@ -1,4 +1,3 @@
-
 package com.teamflow.project.service;
 
 import com.teamflow.allocation.exception.AllocationConflictException;
@@ -145,6 +144,7 @@ class ProjectServiceTest {
         );
         project.setId(1L);
 
+        // Read operations continue to use standard findById
         when(repository.findById(1L))
                 .thenReturn(Optional.of(project));
 
@@ -210,7 +210,7 @@ class ProjectServiceTest {
                 ProjectStatus.ACTIVE
         );
 
-        when(repository.findById(1L))
+        when(repository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(project));
 
         when(repository.save(any(Project.class)))
@@ -228,9 +228,10 @@ class ProjectServiceTest {
         assertEquals(10, result.get().maxTeamSize());
         assertEquals(ProjectStatus.ACTIVE, result.get().status());
 
-        verify(repository).findById(1L);
+        verify(repository).findByIdForUpdate(1L);
         verify(repository).save(any(Project.class));
     }
+
     @Test
     void updateProject_shouldReturnEmptyWhenNotFound() {
 
@@ -249,7 +250,7 @@ class ProjectServiceTest {
                 ProjectStatus.ACTIVE
         );
 
-        when(repository.findById(99L))
+        when(repository.findByIdForUpdate(99L))
                 .thenReturn(Optional.empty());
 
         Optional<ProjectResponse> result =
@@ -257,7 +258,7 @@ class ProjectServiceTest {
 
         assertTrue(result.isEmpty());
 
-        verify(repository).findById(99L);
+        verify(repository).findByIdForUpdate(99L);
         verify(repository, never()).save(any(Project.class));
     }
 
@@ -326,7 +327,7 @@ class ProjectServiceTest {
         );
         employee.setId(10L);
 
-        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(projectRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(project));
         when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
 
         boolean result = service.assignEmployeeToProject(1L, 10L);
@@ -366,7 +367,7 @@ class ProjectServiceTest {
         );
         employee.setId(10L);
 
-        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(projectRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(project));
         when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
 
         boolean firstResult = service.assignEmployeeToProject(1L, 10L);
@@ -408,7 +409,7 @@ class ProjectServiceTest {
 
         project.addEmployee(employee);
 
-        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(projectRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(project));
         when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
 
         boolean result = service.removeEmployeeFromProject(1L, 10L);
@@ -438,7 +439,7 @@ class ProjectServiceTest {
                 new BigDecimal("50000.00")
         );
 
-        when(projectRepository.findById(1L)).thenReturn(Optional.empty());
+        when(projectRepository.findByIdForUpdate(1L)).thenReturn(Optional.empty());
         when(employeeRepository.findById(10L)).thenReturn(Optional.of(employee));
 
         boolean result = service.assignEmployeeToProject(1L, 10L);
@@ -465,7 +466,7 @@ class ProjectServiceTest {
                 ProjectStatus.PLANNED
         );
 
-        when(projectRepository.findById(1L)).thenReturn(Optional.of(project));
+        when(projectRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(project));
         when(employeeRepository.findById(10L)).thenReturn(Optional.empty());
 
         boolean result = service.assignEmployeeToProject(1L, 10L);
@@ -518,7 +519,7 @@ class ProjectServiceTest {
         // Fill the project to capacity
         project.addEmployee(existingEmployee);
 
-        when(projectRepository.findById(1L))
+        when(projectRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(project));
 
         when(employeeRepository.findById(11L))
@@ -578,7 +579,7 @@ class ProjectServiceTest {
 
         employee.setId(11L);
 
-        when(projectRepository.findById(1L))
+        when(projectRepository.findByIdForUpdate(1L))
                 .thenReturn(Optional.of(project));
 
         when(employeeRepository.findById(11L))
@@ -593,5 +594,131 @@ class ProjectServiceTest {
         // No relationship should be created
         assertTrue(project.getEmployees().isEmpty());
         assertTrue(employee.getProjects().isEmpty());
+    }
+
+    @Test
+    void updateProject_shouldRejectCapacityBelowCurrentTeamSize() {
+
+        // Arrange
+        ProjectRepository repository = mock(ProjectRepository.class);
+
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
+
+        Project project = new Project(
+                "Current Project",
+                "TeamFlow",
+                LocalDate.of(2026, 11, 10),
+                new BigDecimal("100000.00"),
+                5,
+                ProjectStatus.ACTIVE
+        );
+
+        project.setId(1L);
+
+        // Three employees are already assigned
+        Employee employee1 = new Employee(
+                "Employee 1", "e1@example.com",
+                "Developer", new BigDecimal("50000.00")
+        );
+
+        Employee employee2 = new Employee(
+                "Employee 2", "e2@example.com",
+                "Developer", new BigDecimal("50000.00")
+        );
+
+        Employee employee3 = new Employee(
+                "Employee 3", "e3@example.com",
+                "Developer", new BigDecimal("50000.00")
+        );
+
+        project.addEmployee(employee1);
+        project.addEmployee(employee2);
+        project.addEmployee(employee3);
+
+        ProjectUpdateRequest request = new ProjectUpdateRequest(
+                "Updated Project",
+                "TeamFlow",
+                LocalDate.of(2026, 11, 15),
+                new BigDecimal("200000.00"),
+                2, // Below current team size of 3
+                ProjectStatus.ACTIVE
+        );
+
+        when(repository.findByIdForUpdate(1L))
+                .thenReturn(Optional.of(project));
+
+        // Act + Assert
+        assertThrows(
+                AllocationConflictException.class,
+                () -> service.updateProject(1L, request)
+        );
+
+        // Original state must remain unchanged
+        assertEquals(5, project.getMaxTeamSize());
+        assertEquals(3, project.getEmployees().size());
+
+        verify(repository, never()).save(any(Project.class));
+    }
+
+
+    @Test
+    void updateProject_shouldAllowCapacityEqualToCurrentTeamSize() {
+
+        ProjectRepository repository = mock(ProjectRepository.class);
+
+        ProjectService service = new ProjectService(
+                repository,
+                mock(EmployeeRepository.class)
+        );
+
+        Project project = new Project(
+                "TeamFlow",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("100000.00"),
+                5,
+                ProjectStatus.ACTIVE
+        );
+
+        project.setId(1L);
+
+        // Current team size = 3
+        for (int i = 1; i <= 3; i++) {
+            Employee employee = new Employee(
+                    "Employee " + i,
+                    "employee" + i + "@example.com",
+                    "Developer",
+                    new BigDecimal("50000.00")
+            );
+            project.addEmployee(employee);
+        }
+
+        // New capacity = exactly 3
+        ProjectUpdateRequest request = new ProjectUpdateRequest(
+                "TeamFlow Updated",
+                "Internal",
+                LocalDate.now(),
+                new BigDecimal("150000.00"),
+                3,
+                ProjectStatus.ACTIVE
+        );
+
+        when(repository.findByIdForUpdate(1L))
+                .thenReturn(Optional.of(project));
+
+        when(repository.save(any(Project.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Optional<ProjectResponse> result =
+                service.updateProject(1L, request);
+
+        assertTrue(result.isPresent());
+        assertEquals(3, result.get().maxTeamSize());
+        assertEquals(3, project.getEmployees().size());
+
+        verify(repository).save(project);
     }
 }
