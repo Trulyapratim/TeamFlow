@@ -1,11 +1,26 @@
 # TeamFlow — Live Build Tracker
 
-**Tracker version:** 2.6  
-**Last updated:** 2026-11-20  
-**Overall status:** DTO structural and duplicate-ID validation committed as `854787ec521a75029bfa2c57349a25896fc30e3f` on `feat/allocation-draft-validation`; the owner reports clean working tree and 71/71 full-suite passing, with 4/4 focused DTO tests. `docs/project/` does not exist locally, so documentation was not included in the code commit. Session draft/review/confirm remains unimplemented.
-**Completed milestones (historical):** M2.3 Employee CRUD; Project CRUD; relationship mapping and manual lifecycle evidence; M3.1 direct safeguards and PostgreSQL concurrency tests.  
-**Current milestone:** M3.1 — request DTO and duplicate validation committed and tested; docs sync pending; employee/project existence checks and session lifecycle still planned.
-**Next action:** Unzip v2.6 docs into `docs/project/`, review, make a docs-only commit and record its SHA; optionally re-review final four-test source. Then begin TDD service-level existence checks.
+**Tracker version:** 2.7.1\
+**Last updated:** 2026-11-30\
+**Overall status:** M3.1 DTO and employee/project reference validation implemented/reported green; 75/75 latest owner-reported regression executions. Session draft, review, confirm not implemented.\
+**Previous commits:** DTO code `854787e`, v2.6 docs `432ae81`, local service validation code `aa541ae` (confirmed in owner-provided `git log -3 --oneline`; not yet verified on remote).\
+**Current milestone:** M3.1 — HTTP session draft lifecycle next.\
+**Next action:** Commit and push documentation v2.7.1 together with the local service commit `aa541ae`, verify the remote ref, and start TDD for session-backed draft POST.
+
+## 2026-11-30 — M3.1 service-level reference validation (v2.7.1; latest)
+
+- [x] Owner supplied `AllocationDraftService.validateReferences()` source: employee `existsById` first, then one `existsById` for each requested project. Missing records raise `NoSuchElementException`; no session or association writes.
+- [x] Owner shared corrected four-test `AllocationDraftServiceTest` design (missing employee, missing project, one valid project, multiple valid projects) and reported **4/4 passing**.
+- [x] Owner reported full Maven regression suite **75/75 passing**, 0 failures, 0 errors, 0 skipped. This is owner-supplied console summary, not assistant-executed tests.
+- [x] Prior DTO code commit `854787e` and documentation v2.6 commit `432ae81` are known; user terminal transcript confirms the latter 34-file docs commit.
+- [x] Owner supplied local `git log -3 --oneline` showing service commit `aa541ae` (`feat(allocation): validate employee and project references`) at `HEAD` of `feat/allocation-draft-validation`. Last checked GitHub feature branch remained `432ae81`: local commit exists, remote publication is **not yet verified**.
+- [!] Final `@Service` annotation and formatted exception message were recommended and reportedly applied, but the final local source has not been re-inspected.
+- [ ] Commit documentation v2.7.1, push the feature branch and verify remote SHA; current local service commit is `aa541ae`.
+- [ ] Start next TDD increment: session-backed `POST /api/admin/allocations/draft`, IDs only, successful validation before session replacement, HTTP 200 response, zero database assignments.
+- [ ] Add/test HTTP 404 handling for missing references; test per-session isolation and invalid-draft preservation before closing Step 2.
+- [ ] Continue later with live review and atomic multi-project confirm. No ADMIN authorization is in place yet.
+
+**Current source of truth:** `CURRENT_STATE_2026-11-30.md` and `ALLOCATION_API.md`; earlier entries below are historical observations and should not be mistaken for latest status.
 
 ## 2026-11-20 — M3.1 request validation code commit (v2.6; latest)
 

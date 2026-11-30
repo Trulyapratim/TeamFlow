@@ -1,7 +1,7 @@
 # TeamFlow — M3.1 Next Build Plan (learning-first)
 
 **Created:** 2026-11-19  
-**Status (2026-11-20, v2.6):** Step 0 PostgreSQL test gate passed. Step 1 DTO structural/duplicate validation is implemented, owner-reported 4/4 focused and 71/71 full-suite tests passed, and four Java files were committed at `854787ec521a75029bfa2c57349a25896fc30e3f`. The documentation directory was absent so docs did not enter that commit. Next: sync docs in a separate commit and start service-level existence-check TDD. The session draft/review/confirm workflow remains unbuilt.
+**Status (2026-11-30, v2.7.1):** Step 0 PostgreSQL test gate passed. Step 1 DTO and repository-reference validation implemented: owner-reported 4/4 focused service tests and 75/75 full regressions green. Known local commits: DTO `854787e`, docs v2.6 `432ae81`, service reference checks `aa541ae`. Latest service commit has not yet been verified on GitHub; publication and documentation commit are still pending. **Next milestone:** Step 2, session-backed draft lifecycle. Steps 3 and 4, live review and atomic multi-project confirmation, remain pending.\
 **Requirements baseline:** `PROJECT_BRIEF.md`, §6.3 and §7; endpoint/DTO contract: `ALLOCATION_API.md`.
 
 ## Why this is our next milestone
@@ -43,6 +43,12 @@ source .env.local && ./mvnw clean test
 **Still to verify or implement:** Review the *revised* four-method test source (the earlier DTO/validator/source and two-method test were reviewed from pasted text); confirm null boundaries and precise violation assertions; commit code+docs. Entity existence checks and 400/404 HTTP endpoint semantics remain unimplemented because no draft controller/session endpoint has been added. Avoid making draft session mutations until validation is correct.
 
 **Definition of done for full Step 1:** request shape and duplicate validation source reviewed; invalid request values rejected; employee/project presence checked in service before state replacement; tests cover missing IDs; 400/404 contract tested once controller wiring exists.
+
+## Step 1 completion update — 2026-11-30
+
+**Implemented / owner-reported GREEN:** Four DTO tests and four `AllocationDraftServiceTest` methods; latest full Maven suite reported 75/75 green. Service checks employee existence and each project existence without persisting assignments. Latest local service commit is `aa541ae`, confirmed by the owner's `git log -3 --oneline`; remote push is pending verification. This closes the *reference-validation coding increment*, **not** the complete Step 1 HTTP contract (400/404 controller tests still pending). Historical to-dos above refer to earlier states.
+
+**First Step 2 RED test:** Use a Spring MVC `MockMvc` test to verify that `POST /api/admin/allocations/draft` accepts a valid `AllocationDraftRequest`, validates references, stores a minimal immutable ID draft in `HttpSession` under `TEAMFLOW_ALLOCATION_DRAFT`, returns `200` with `AllocationDraftResponse`, and does not write to the join table. Implement session replacement only after validation succeeds; follow with cross-session isolation and discard tests. `NoSuchElementException` is not currently mapped to 404 by the published `GlobalExceptionHandler`; resolve and test HTTP mapping as part of the controller work.
 
 ## Step 2 — Session-backed draft lifecycle, with no DB writes
 

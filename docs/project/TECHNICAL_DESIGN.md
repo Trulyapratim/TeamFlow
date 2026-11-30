@@ -6,6 +6,8 @@
 
 > **Verification update (2026-11-20, v2.3):** Owner-supplied terminal output confirms 20/20 PostgreSQL concurrency test executions and 67/67 clean Maven executions passed (0 failures, 0 errors, 0 skipped). See `evidence/postgresql-concurrency-full-suite-2026-11-20.md`. Earlier test-pending notes below are historical snapshots. The session-based bulk allocation workflow is still only designed, not implemented. Tested working-tree Git SHA is unknown.
 
+> **Current code checkpoint (2026-11-30, documentation v2.7.1):** Earlier 2026-11-19 source-audit status below is preserved as historical. Since then, owner reports completion of M3.1 `AllocationDraftRequest` DTO validation (commit `854787e`) plus an `AllocationDraftService.validateReferences()` method that checks employee and each project via `existsById()`. Owner reports a focused 4/4 service test result and 75/75 full regression executions. The newest local service commit is `aa541ae` per the owner's `git log` output; it was not yet visible on GitHub feature branch at the last remote check (branch SHA `432ae81`). No `HttpSession` draft endpoint, live review, atomic confirmation, Spring Security, React UI or deployment exists yet. Proposed next work is `POST /api/admin/allocations/draft` with immutable IDs-only session storage and MVC tests; then GET/DELETE session lifecycle, live review and ordered-lock confirmation. See `CURRENT_STATE_2026-11-30.md` for precise evidence boundaries.
+
 > This document records intended design, not claims about code that already exists. Items marked **Pending** must be confirmed before implementation or deployment.
 
 ## 1. Initialisation decisions and technology stack

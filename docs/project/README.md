@@ -1,9 +1,9 @@
 # TeamFlow Documentation Pack
 
 **Project:** TeamFlow — Employee & Project Allocation Management System  
-**Documentation version:** 2.6  
-**Status:** Latest owner-reported full suite **71/71 passed**, and the focused allocation DTO suite **4/4 passed**. The four new Java files were committed on branch `feat/allocation-draft-validation` as `854787ec521a75029bfa2c57349a25896fc30e3f`; the final `git status --short` produced no output (clean). **Documentation was not committed** because `docs/project/` did not exist in the local checkout. The v2.6 pack is prepared for a separate documentation commit. Revised four-test source has not been individually re-reviewed; session draft/review/confirm remains pending.
-**Last updated:** 2026-11-20
+**Documentation version:** 2.7.1\
+**Status (2026-11-30):** The owner reports **75/75 full regression tests passing** and **4/4 focused `AllocationDraftServiceTest` executions passing** after implementing employee/project existence checks. DTO validation was committed as `854787e` and the previous documentation pack v2.6 as `432ae81`. The latest local service commit is `aa541ae` (confirmed by the owner's `git log` output), while the checked GitHub feature branch still points to `432ae81`; push is pending verification. No session-backed draft, live review, transactional multi-project confirmation, Spring Security, or React frontend has been implemented. See `CURRENT_STATE_2026-11-30.md`.\
+**Last updated:** 2026-11-30
 
 This folder is the durable project record. It distinguishes intended product design from implemented and verified behavior so that project status does not get lost in chat history.
 
@@ -11,7 +11,8 @@ This folder is the durable project record. It distinguishes intended product des
 
 | File | Purpose | When to update |
 |---|---|---|
-| `CURRENT_STATE_2026-11-20.md` | **Latest M3.1 DTO-validation, 71-test and code-commit checkpoint** and current next action | After test/run evidence changes |
+| `CURRENT_STATE_2026-11-30.md` | **Latest status: 75-test reference validation, local-commit provenance gap, next session draft** | After test/run evidence changes |
+| `CURRENT_STATE_2026-11-20.md` | Historical M3.1 DTO-validation and 71-test checkpoint | Preserve as dated evidence |
 | `CURRENT_STATE_2026-11-19.md` | Historical static source-vs-docs audit and evidence boundaries | Preserve for traceability |
 | `NEXT_MILESTONE_M3_1.md` | Next actionable implementation plan, learning goals, and acceptance tests | After every step or milestone decision |
 | `PROJECT_BRIEF.md` | Product description, scope, users, requirements, workflows, and business rules | When requirements or scope change |
@@ -26,11 +27,19 @@ This folder is the durable project record. It distinguishes intended product des
 | `M1_SETUP_GUIDE.md` | Initial local setup and environment notes | When setup instructions change |
 | `evidence/` | Owner-supplied Postman/DBeaver screenshots, terminal evidence and Git traceability notes | When new verification evidence is captured |
 
-## Current project status — 2026-11-20 verification checkpoint
+## Latest project status — 2026-11-30 (v2.7.1)
+
+- **Latest verified-by-user test summaries:** 4/4 focused service tests and 75/75 full Maven executions; zero failures/errors/skips. No full success log attached; service commit `aa541ae` was confirmed from the owner's local terminal output.
+- **New business logic:** `AllocationDraftService.validateReferences()` validates employee existence, then every project existence. No session storage or persisted bulk assignments yet.
+- **Docs v2.6 Git sync complete:** documentation commit `432ae81`, following DTO code commit `854787e`.
+- **Next:** commit updated documentation and push local service commit `aa541ae`; implement session-backed draft POST first, with controller tests and explicit 404 handling; then GET review, DELETE discard and atomic confirmation.
+- **Security boundary:** `/api/admin/allocations` is not yet protected by an ADMIN policy. Local-development-only until security is implemented.
+
+## Historical project status — 2026-11-20 verification checkpoint
 
 > **v2.6 latest status:** owner-provided focused 4/4 passed; first 71-test full run hit a Docker environment error; latest owner-reported rerun is 71/71 with no failures/errors/skips. See `evidence/allocation-draft-validation-71-tests-2026-11-20.md`. The historical 69-test and 67-test statements below describe earlier checkpoints, not the latest run. The code commit `854787e` is recorded; `docs/project/` still needs to be populated and committed.
 
-See **`CURRENT_STATE_2026-11-20.md`** for the latest verification checkpoint, **`CURRENT_STATE_2026-11-19.md`** for the previous static audit, and **`NEXT_MILESTONE_M3_1.md`** for the next actions. The prior owner-reported runtime/test observations remain recorded in `BUILD_TRACKER.md` and `evidence/`.
+See **`CURRENT_STATE_2026-11-30.md`** for the latest verification checkpoint, and **`CURRENT_STATE_2026-11-19.md`** for the previous static audit, and **`NEXT_MILESTONE_M3_1.md`** for the next actions. The prior owner-reported runtime/test observations remain recorded in `BUILD_TRACKER.md` and `evidence/`.
 
 - **Source-implemented:** Employee CRUD; Project CRUD; owning/inverse JPA relationship mapping; direct PUT/DELETE association routes; completed/full project rejection; maximum-capacity update safeguard; HTTP 409 conflict mapping; pessimistic row locking in project assignment, update and removal.
 - **Latest test results:** Owner reported 71/71 full Maven regression tests and 4/4 focused allocation DTO tests, with 0 failures/errors/skips. Earlier checkpoints were 69/69 and 67/67 full suites, and 20/20 focused PostgreSQL concurrency tests. See `evidence/allocation-draft-validation-71-tests-2026-11-20.md` and `evidence/postgresql-concurrency-full-suite-2026-11-20.md`.

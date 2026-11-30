@@ -1,3 +1,18 @@
+## v2.7.1 — 2026-11-30
+
+- Confirmed from the owner's local `git log -3 --oneline` that service-level reference validation was committed as **`aa541ae`** (`feat(allocation): validate employee and project references`) after docs commit `432ae81` and DTO commit `854787e`.
+- Reconciled current-state and evidence notes across the full 37-member documentation pack. The last verified GitHub remote branch was still `432ae81`, so service push and upcoming documentation commit remain **pending**, not claimed as completed.
+- Preserved all historical documentation and image evidence from v2.7 without alteration. Owner-reported 4/4 and 75/75 green test checkpoints remain unchanged; final post-refactor source was not independently re-inspected.
+
+## v2.7 — 2026-11-30
+
+- Rebuilt the **complete versioned documentation ZIP from v2.6** rather than distributing a standalone checkpoint note. Preserved every original v2.6 member including all historical Markdown references, Postman and DBeaver screenshots, and PostgreSQL evidence.
+- Added `CURRENT_STATE_2026-11-30.md` and `evidence/allocation-reference-validation-2026-11-30.md` documenting the newly completed **service-level reference-validation increment**: employee-first and per-project existence checks, missing-record exceptions, 4/4 focused Mockito tests, and **75/75 owner-reported full regression** results.
+- Added `evidence/git-commit-documentation-2026-11-20.md` recording the previously omitted **v2.6 docs Git commit** `432ae813b1a65db7d51c31f6e3497d30bcd1cdb9` after DTO code commit `854787e`.
+- Updated `README.md`, `BUILD_TRACKER.md`, `NEXT_MILESTONE_M3_1.md`, `ALLOCATION_API.md`, `TECHNICAL_DESIGN.md`, and `evidence/README.md` to surface the current checkpoint without destroying earlier dated notes.
+- **Provenance gap:** owner stated a new local service commit was made but did not provide its SHA. On 2026-11-30 the GitHub feature branch still pointed to docs commit `432ae81`; do not claim the new service was pushed. Final post-refactor service source (`@Service` and exception wording) was not re-inspected. No session-backed workflow, ADMIN auth, React frontend, or bulk confirmation is claimed as implemented.
+- **Next:** verify local service SHA/push, sync v2.7 ZIP into Git, then implement and test `POST /api/admin/allocations/draft` with IDs-only session state before live review and transactional confirmation.
+
 ## v2.6 — 2026-11-20
 
 - Recorded the owner's successful code-only Git commit `854787ec521a75029bfa2c57349a25896fc30e3f` on `feat/allocation-draft-validation`: 4 new Java files, 193 insertions; final `git status --short` returned no entries.

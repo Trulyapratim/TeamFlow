@@ -72,3 +72,11 @@ The newer uploaded source contains two concurrency methods annotated `@RepeatedT
 ## 2026-11-20 — Git commit traceability (v2.6)
 
 See `git-commit-dto-validation-2026-11-20.md` for the owner-pasted source-control results. The code commit succeeded (`854787e`), but documentation was **not** included because `docs/project/` did not exist. The owner-reported 71/71 and focused 4/4 tests remain recorded in `allocation-draft-validation-71-tests-2026-11-20.md`.
+
+## Allocation reference-validation and Git checkpoints — 2026-11-30
+
+- `allocation-reference-validation-2026-11-30.md` — Owner-supplied service-level reference-validation result: 4/4 Mockito service tests and 75/75 full regression tests; employee and project missing-ID behavior; final post-refactor source remains unreviewed; local service commit `aa541ae` confirmed from the owner's Git log; remote push pending. No session lifecycle or atomic confirmation has yet been implemented.
+- `git-commit-documentation-2026-11-20.md` — Owner terminal evidence establishing v2.6 documentation commit `432ae813b1a65db7d51c31f6e3497d30bcd1cdb9`, 34 documentation files; this closes the earlier 'docs not committed' historical gap.
+- `../CURRENT_STATE_2026-11-30.md` — Latest current-state ledger superseding dated implementation-status text in previous checkpoint snapshots.
+
+The 75/75 and 4/4 results were **reported by the owner**. The assistant has not run the code locally or verified the newest local service commit. GitHub remote was last checked at `432ae81` as of 2026-11-30.
