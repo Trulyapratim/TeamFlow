@@ -1,8 +1,9 @@
 # TeamFlow — Allocation API and Business Rules
 
-**Design version:** 0.3 (DTO-validation checkpoint; workflow contract unchanged)  
+**API contract version:** 0.4 — M3.1 completed; canonical route alignment pending local verification  
 **Prepared:** 2026-11-07; audited against source 2026-11-19  
 **Milestone:** M3.1 — Allocation business logic and API boundaries  
+**Current checkpoint (2026-12-01, v2.8):** Session draft, live review and atomic confirmation are implemented on the feature branch at `8c91165`; owner-reported 6/6 PostgreSQL integration and 101/101 full suite pass. **Code currently uses singular `/api/admin/allocation`**; update controller/tests to plural `/api/admin/allocations` and rerun before final docs commit. The November status updates below are preserved as dated history.  
 **Status as of 2026-11-19 audit:** Session-backed multi-project draft/review/confirmation remains unimplemented. Direct single-project safeguards exist. The newer source includes **two** concurrency scenarios, each `@RepeatedTest(10)`; their new execution status is unknown. The historical 2026-11-10 evidence covers only one earlier single-run final-seat scenario. See `CURRENT_STATE_2026-11-19.md`.
 
 > **Earlier verification update (2026-11-20, v2.3):** Owner-supplied terminal output confirms 20/20 PostgreSQL concurrency test executions and 67/67 clean Maven executions passed (0 failures, 0 errors, 0 skipped). See `evidence/postgresql-concurrency-full-suite-2026-11-20.md`. Earlier test-pending notes below are historical snapshots. The session-based bulk allocation workflow is still only designed, not implemented. Tested working-tree Git SHA is unknown.
@@ -59,7 +60,7 @@ Suggested session attribute key: `TEAMFLOW_ALLOCATION_DRAFT`. Treat the value as
 
 ## 4. API contract
 
-The `/api/admin/allocations` prefix is the target route namespace. Because Spring Security and ADMIN authorization are not implemented yet, these routes are not production-secure until the security milestone is complete.
+The `/api/admin/allocations` prefix is the canonical route namespace; source commit `8c91165` still uses singular `/api/admin/allocation` and requires a controller/test rename before this documentation can be treated as aligned. Because Spring Security and ADMIN authorization are not implemented yet, these routes are not production-secure until the security milestone is complete.
 
 ### 4.1 Create or replace the current draft
 
@@ -84,10 +85,17 @@ Validation:
 
 The endpoint stores only the IDs in the current session and returns an `AllocationDraftResponse` with the stored IDs. It does not write to `employee_project`.
 
-### 4.2 Read the draft and live review
+### 4.2 Read the saved ID-only draft
 
 `GET /api/admin/allocations/draft`  
-Success: `200 OK`; no draft: `404 Not Found`.
+Success: `200 OK` with `AllocationDraftResponse` (`employeeId`, `projectIds`); no draft: `404 Not Found`.
+
+This route retrieves only session-stored IDs. It does **not** perform live capacity review or return `canConfirm`.
+
+### 4.3 Read the live allocation review
+
+`GET /api/admin/allocations/draft/review`  
+Success: `200 OK` with `AllocationReviewResponse`; no draft: `404 Not Found`.
 
 The response includes:
 
@@ -99,7 +107,7 @@ The response includes:
 
 Review performs no writes. It is a snapshot only; it does not reserve capacity.
 
-### 4.3 Confirm the current draft
+### 4.4 Confirm the current draft
 
 `POST /api/admin/allocations/confirm`  
 Request body: none; the server reads the current session draft.  
@@ -119,7 +127,7 @@ On confirmation the service must:
 
 If validation or persistence fails, roll back all writes and retain the draft. Do not clear the session attribute from inside the transactional method before commit.
 
-### 4.4 Discard the current draft
+### 4.5 Discard the current draft
 
 `DELETE /api/admin/allocations/draft`  
 Success: `204 No Content`, whether or not a draft currently exists. Remove only the session draft; do not modify database assignments.

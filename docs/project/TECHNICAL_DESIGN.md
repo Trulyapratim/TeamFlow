@@ -1,5 +1,8 @@
 # TeamFlow — Technical Design
 
+> **Current source/design alignment note (2026-12-01, v2.8):** M3.1 now has session-backed ID-only draft, read-only live review at `/draft/review`, and sorted-lock transactional multi-project confirm, with 6/6 PostgreSQL integration and 101/101 full suite passes reported by the owner. Route prefix is being normalized from code's singular `/api/admin/allocation` to canonical plural `/api/admin/allocations`; tests must rerun. Historical November design notes below are not present-tense implementation status. ADMIN security is still absent; defer non-local deployment.
+
+
 **Documentation version:** 2.2  
 **Status as of 2026-11-19 audit:** Source inspection confirms Employee and Project CRUD, direct association operations and safeguards, the transactional Project-row pessimistic lock, and two `@RepeatedTest(10)` concurrency scenarios. No current test execution was observed, so their latest results and the latest full suite remain unverified. Historical 47-test (2026-11-07) and one-test PostgreSQL (2026-11-10) runs are owner-reported. Multi-project session workflow, security, frontend and deployment are not implemented.  
 **Last updated:** 2026-11-19

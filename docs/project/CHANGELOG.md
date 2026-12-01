@@ -1,3 +1,12 @@
+## v2.8 — 2026-12-01
+
+- Promoted the **M3.1 allocation implementation checkpoint** after owner-reported 14/14 controller, 4/4 review service, 2/2 confirmation unit, 6/6 PostgreSQL integration, and **101/101 clean Maven regression** test executions. Source pushed at `8c91165` after `e14004c`.
+- Documented confirmed read/confirm API split: `GET /draft` returns saved ID-only draft; `GET /draft/review` returns current database eligibility; `POST /confirm` commits transactionally, removing draft only on success.
+- Reconciled canonical plural `/api/admin/allocations` route **as a required local refactor**: published source remains singular at `8c91165` and the route-specific tests must rerun before merging.
+- Added `CURRENT_STATE_2026-12-01.md` and `evidence/allocation-m3-1-completion-2026-12-01.md` with precise verification provenance and security caveats.
+- Repackaged **all** legacy documents and image evidence from v2.7.1 without deleting history, with ZIP paths now directly targeting `docs/project/` for root extraction.
+- Set Spring Security authentication/ADMIN authorization as the next major milestone after docs and PR review.
+
 ## v2.7.1 — 2026-11-30
 
 - Confirmed from the owner's local `git log -3 --oneline` that service-level reference validation was committed as **`aa541ae`** (`feat(allocation): validate employee and project references`) after docs commit `432ae81` and DTO commit `854787e`.

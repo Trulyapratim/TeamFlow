@@ -1,4 +1,7 @@
-# TeamFlow — M3.1 Next Build Plan (learning-first)
+# TeamFlow — M3.1 Next Build Plan (historical learning-first plan)
+
+> **2026-12-01 — M3.1 implementation handoff:** The step-by-step plan below is preserved as **historical learning guidance**. The core workflow (session drafts, live eligibility review and atomic confirmation) has been implemented and pushed as `8c91165`; owner reported 101/101 full and 6/6 PostgreSQL integration tests green. **Remaining finalization:** normalize `/api/admin/allocation` to canonical plural `/api/admin/allocations`, run tests, install v2.8 docs, create PR. **Next feature milestone:** Spring Security authentication and ADMIN-only authorization. See `CURRENT_STATE_2026-12-01.md`.
+
 
 **Created:** 2026-11-19  
 **Status (2026-11-30, v2.7.1):** Step 0 PostgreSQL test gate passed. Step 1 DTO and repository-reference validation implemented: owner-reported 4/4 focused service tests and 75/75 full regressions green. Known local commits: DTO `854787e`, docs v2.6 `432ae81`, service reference checks `aa541ae`. Latest service commit has not yet been verified on GitHub; publication and documentation commit are still pending. **Next milestone:** Step 2, session-backed draft lifecycle. Steps 3 and 4, live review and atomic multi-project confirmation, remain pending.\

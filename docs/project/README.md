@@ -1,16 +1,21 @@
 # TeamFlow Documentation Pack
 
 **Project:** TeamFlow — Employee & Project Allocation Management System  
-**Documentation version:** 2.7.1\
-**Status (2026-11-30):** The owner reports **75/75 full regression tests passing** and **4/4 focused `AllocationDraftServiceTest` executions passing** after implementing employee/project existence checks. DTO validation was committed as `854787e` and the previous documentation pack v2.6 as `432ae81`. The latest local service commit is `aa541ae` (confirmed by the owner's `git log` output), while the checked GitHub feature branch still points to `432ae81`; push is pending verification. No session-backed draft, live review, transactional multi-project confirmation, Spring Security, or React frontend has been implemented. See `CURRENT_STATE_2026-11-30.md`.\
-**Last updated:** 2026-11-30
+**Documentation version:** 2.8  
+**Status (2026-12-01):** M3.1 allocation source pushed at `8c91165`; owner-reported PostgreSQL integration **6/6** and full regression **101/101** green. Draft CRUD, live review, and atomic multi-project confirmation are implemented. **Route normalization to canonical `/api/admin/allocations` is the final code change to test before publishing v2.8 docs.** Spring Security, UI, and deployment remain pending.  
+**Last updated:** 2026-12-01
 
 This folder is the durable project record. It distinguishes intended product design from implemented and verified behavior so that project status does not get lost in chat history.
+
+## Most recent state (2026-12-01, v2.8)
+
+Read `CURRENT_STATE_2026-12-01.md` and `evidence/allocation-m3-1-completion-2026-12-01.md` first. They supersede the **dated historical status** sections below. The complete documentation history and every legacy evidence image have been retained. The v2.8 ZIP uses `docs/project/...` paths for safe extraction from the TeamFlow repository root.
 
 ## Documents
 
 | File | Purpose | When to update |
 |---|---|---|
+| `CURRENT_STATE_2026-12-01.md` | **Current M3.1 completion, test provenance, and plural-route migration release gate** | After each milestone |
 | `CURRENT_STATE_2026-11-30.md` | **Latest status: 75-test reference validation, local-commit provenance gap, next session draft** | After test/run evidence changes |
 | `CURRENT_STATE_2026-11-20.md` | Historical M3.1 DTO-validation and 71-test checkpoint | Preserve as dated evidence |
 | `CURRENT_STATE_2026-11-19.md` | Historical static source-vs-docs audit and evidence boundaries | Preserve for traceability |
@@ -25,9 +30,10 @@ This folder is the durable project record. It distinguishes intended product des
 | `CHANGELOG.md` | Version-by-version history of documentation changes | Whenever the documentation pack version changes |
 | `AI_COLLABORATION_PROTOCOL.md` | Source-of-truth and collaboration rules | When the collaboration process changes |
 | `M1_SETUP_GUIDE.md` | Initial local setup and environment notes | When setup instructions change |
+| `evidence/allocation-m3-1-completion-2026-12-01.md` | Owner-provided 101/101 suite, 6/6 integration, and Git checkpoint evidence | After verification changes |
 | `evidence/` | Owner-supplied Postman/DBeaver screenshots, terminal evidence and Git traceability notes | When new verification evidence is captured |
 
-## Latest project status — 2026-11-30 (v2.7.1)
+## Historical project status — 2026-11-30 (v2.7.1)
 
 - **Latest verified-by-user test summaries:** 4/4 focused service tests and 75/75 full Maven executions; zero failures/errors/skips. No full success log attached; service commit `aa541ae` was confirmed from the owner's local terminal output.
 - **New business logic:** `AllocationDraftService.validateReferences()` validates employee existence, then every project existence. No session storage or persisted bulk assignments yet.

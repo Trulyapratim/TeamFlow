@@ -1,4 +1,12 @@
-# TeamFlow v1.8 — Relationship and lifecycle verification evidence
+# TeamFlow — Relationship and lifecycle verification evidence (historical and current)
+
+## M3.1 allocation completion — 2026-12-01 (v2.8)
+
+- `allocation-m3-1-completion-2026-12-01.md` records **owner-supplied** 14/14 controller, 4/4 live review, 2/2 confirmation unit, 6/6 PostgreSQL integration (including forced DB write rollback), and 101/101 full regression checkpoints. Implementation commit `8c91165` is synchronized on the feature branch.
+- The new evidence is a textual test-result summary; no fabricated screenshots, CI provenance or complete terminal logs. The route-prefix renaming has **not yet** been covered by those pre-refactor runs.
+- Earlier screenshots, PostgreSQL evidence notes and original filenames are all retained.
+
+
 
 These screenshots were supplied by the project owner on 2026-11-07.
 

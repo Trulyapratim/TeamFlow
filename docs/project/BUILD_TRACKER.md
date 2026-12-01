@@ -1,6 +1,20 @@
 # TeamFlow — Live Build Tracker
 
-**Tracker version:** 2.7.1\
+## 2026-12-01 — M3.1 implemented; code published, final route fix outstanding (v2.8 latest)
+
+- [x] Session-backed draft POST/GET/DELETE, DTO and reference validation, and per-session isolation.
+- [x] Read-only live capacity review via GET `/draft/review`; failure reasons and aggregate eligibility.
+- [x] Transactional bulk confirm, sorted project-row pessimistic locking, all-before-write validation and success-only session clear.
+- [x] Owner-reported controller 14/14; review 4/4; confirmation service 2/2; PostgreSQL integration 6/6; full suite **101/101**, zero failures/errors/skips.
+- [x] Git feature branch synchronized at `8c91165` (previous `e14004c` session code, `869db4f` documentation).
+- [ ] **Release gate:** rename singular controller prefix to plural `/api/admin/allocations` and update MVC tests; rerun full regression.
+- [ ] Apply complete documentation v2.8 ZIP under `docs/project/`, commit and push; open PR to main.
+- [ ] Next: implement Spring Security and ADMIN authorization; endpoints are not production-secure yet.
+
+The old tracker header and prior dated milestones below are retained as historical snapshots, **not current state**. See `CURRENT_STATE_2026-12-01.md` for the authoritative latest status.
+
+
+**Tracker version:** 2.8  
 **Last updated:** 2026-11-30\
 **Overall status:** M3.1 DTO and employee/project reference validation implemented/reported green; 75/75 latest owner-reported regression executions. Session draft, review, confirm not implemented.\
 **Previous commits:** DTO code `854787e`, v2.6 docs `432ae81`, local service validation code `aa541ae` (confirmed in owner-provided `git log -3 --oneline`; not yet verified on remote).\
