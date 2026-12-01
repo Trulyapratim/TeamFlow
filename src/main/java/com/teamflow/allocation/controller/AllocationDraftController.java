@@ -1,7 +1,9 @@
 package com.teamflow.allocation.controller;
 
+import com.teamflow.allocation.dto.AllocationConfirmationResponse;
 import com.teamflow.allocation.dto.AllocationDraftRequest;
 import com.teamflow.allocation.dto.AllocationDraftResponse;
+import com.teamflow.allocation.dto.AllocationReviewResponse;
 import com.teamflow.allocation.service.AllocationDraftService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
@@ -64,4 +66,52 @@ public class AllocationDraftController {
         session.removeAttribute("TEAMFLOW_ALLOCATION_DRAFT");
         return ResponseEntity.noContent().build();
     }
+
+
+    @GetMapping("/draft/review")
+    public ResponseEntity<AllocationReviewResponse> reviewDraft(
+            HttpSession session
+    ) {
+
+        Object attribute =
+                session.getAttribute("TEAMFLOW_ALLOCATION_DRAFT");
+
+        if (!(attribute instanceof AllocationDraftResponse draft)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        AllocationReviewResponse review =
+                allocationDraftService.reviewDraft(draft);
+
+        return ResponseEntity.ok(review);
+    }
+
+
+
+    @PostMapping("/confirm")
+    public ResponseEntity<AllocationConfirmationResponse> confirmDraft(
+            HttpSession session
+    ) {
+
+        // 1. Retrieve the draft from HTTP session
+        Object attribute =
+                session.getAttribute("TEAMFLOW_ALLOCATION_DRAFT");
+
+        // 2. Reject confirmation if no draft exists
+        if (!(attribute instanceof AllocationDraftResponse draft)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // 3. Call transactional service
+        // If it throws an exception, execution stops here.
+        AllocationConfirmationResponse response =
+                allocationDraftService.confirmDraft(draft);
+
+        // 4. Clear draft ONLY after successful service return
+        session.removeAttribute("TEAMFLOW_ALLOCATION_DRAFT");
+
+        // 5. Return confirmation details
+        return ResponseEntity.ok(response);
+    }
+
 }
