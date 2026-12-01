@@ -73,7 +73,7 @@ class AllocationDraftControllerTest {
         // ACT + ASSERT
 
         mockMvc.perform(
-                        post("/api/admin/allocation/draft")
+                        post("/api/admin/allocations/draft")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
                                 .session(session)
@@ -119,7 +119,7 @@ class AllocationDraftControllerTest {
             """;
 
         mockMvc.perform(
-                post("/api/admin/allocation/draft")
+                post("/api/admin/allocations/draft")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json)
                         .session(session)
@@ -156,7 +156,7 @@ class AllocationDraftControllerTest {
 
         // ACT + ASSERT: Retrieve draft from session
         mockMvc.perform(
-                        get("/api/admin/allocation/draft")
+                        get("/api/admin/allocations/draft")
                                 .session(session)
                 )
                 .andExpect(status().isOk())
@@ -172,7 +172,7 @@ class AllocationDraftControllerTest {
     void getDraft_missingSessionDraft_returnsNotFound() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
-        mockMvc.perform(get("/api/admin/allocation/draft")
+        mockMvc.perform(get("/api/admin/allocations/draft")
                         .session(session))
                 .andExpect(status().isNotFound());
 
@@ -199,7 +199,7 @@ class AllocationDraftControllerTest {
         );
 
         // ACT: Send DELETE request using MockMvc
-        mockMvc.perform(delete("/api/admin/allocation/draft")
+        mockMvc.perform(delete("/api/admin/allocations/draft")
                         .session(session))
                 // ASSERT 1: HTTP 204 No Content
                 .andExpect(status().isNoContent());
@@ -220,7 +220,7 @@ class AllocationDraftControllerTest {
         MockHttpSession session = new MockHttpSession();
 
         // ACT: Send DELETE request with empty session
-        mockMvc.perform(delete("/api/admin/allocation/draft")
+        mockMvc.perform(delete("/api/admin/allocations/draft")
                         .session(session))
                 // ASSERT 1: HTTP 204 No Content
                 .andExpect(status().isNoContent());
@@ -268,7 +268,7 @@ class AllocationDraftControllerTest {
 
         // ACT 1: Create draft in Session A
         mockMvc.perform(
-                        post("/api/admin/allocation/draft")
+                        post("/api/admin/allocations/draft")
                                 .session(sessionA)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonA)
@@ -277,7 +277,7 @@ class AllocationDraftControllerTest {
 
         // ACT 2: Create draft in Session B
         mockMvc.perform(
-                        post("/api/admin/allocation/draft")
+                        post("/api/admin/allocations/draft")
                                 .session(sessionB)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(jsonB)
@@ -297,7 +297,7 @@ class AllocationDraftControllerTest {
 
         // ASSERT 2: GET from Session A returns only A's draft
         mockMvc.perform(
-                        get("/api/admin/allocation/draft")
+                        get("/api/admin/allocations/draft")
                                 .session(sessionA)
                 )
                 .andExpect(status().isOk())
@@ -307,7 +307,7 @@ class AllocationDraftControllerTest {
 
         // ASSERT 3: GET from Session B returns only B's draft
         mockMvc.perform(
-                        get("/api/admin/allocation/draft")
+                        get("/api/admin/allocations/draft")
                                 .session(sessionB)
                 )
                 .andExpect(status().isOk())
@@ -341,8 +341,8 @@ class AllocationDraftControllerTest {
                 .when(allocationDraftService)
                 .validateReferences(any(AllocationDraftRequest.class));
 
-        // ACT: POST /api/admin/allocation/draft
-        mockMvc.perform(post("/api/admin/allocation/draft")
+        // ACT: POST /api/admin/allocations/draft
+        mockMvc.perform(post("/api/admin/allocations/draft")
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -386,7 +386,7 @@ class AllocationDraftControllerTest {
 
         // ACT + ASSERT
         mockMvc.perform(
-                        post("/api/admin/allocation/draft")
+                        post("/api/admin/allocations/draft")
                                 .session(session)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -423,7 +423,7 @@ class AllocationDraftControllerTest {
 
         // ACT + ASSERT
         mockMvc.perform(
-                        post("/api/admin/allocation/draft")
+                        post("/api/admin/allocations/draft")
                                 .session(session)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(json)
@@ -471,7 +471,7 @@ class AllocationDraftControllerTest {
                 .thenReturn(review);
 
         mockMvc.perform(
-                        get("/api/admin/allocation/draft/review")
+                        get("/api/admin/allocations/draft/review")
                                 .session(session)
                 )
                 .andExpect(status().isOk())
@@ -515,7 +515,7 @@ class AllocationDraftControllerTest {
                 .thenReturn(response);
 
         mockMvc.perform(
-                        post("/api/admin/allocation/confirm")
+                        post("/api/admin/allocations/confirm")
                                 .session(session)
                 )
                 .andExpect(status().isOk())
@@ -553,7 +553,7 @@ class AllocationDraftControllerTest {
                 ));
 
         mockMvc.perform(
-                        post("/api/admin/allocation/confirm")
+                        post("/api/admin/allocations/confirm")
                                 .session(session)
                 )
                 .andExpect(status().isConflict());
@@ -575,7 +575,7 @@ class AllocationDraftControllerTest {
         MockHttpSession session = new MockHttpSession();
 
         mockMvc.perform(
-                        post("/api/admin/allocation/confirm")
+                        post("/api/admin/allocations/confirm")
                                 .session(session)
                 )
                 .andExpect(status().isNotFound());
