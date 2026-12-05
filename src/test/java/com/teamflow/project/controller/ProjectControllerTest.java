@@ -6,11 +6,14 @@ import com.teamflow.project.dto.*;
 import com.teamflow.project.entity.ProjectStatus;
 import com.teamflow.project.service.ProjectService;
 
+import com.teamflow.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,10 +23,13 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProjectController.class)
+@Import(SecurityConfig.class)
+@WithMockUser(roles = "ADMIN")
 class ProjectControllerTest {
 
     @Autowired
@@ -51,6 +57,7 @@ class ProjectControllerTest {
 
         mockMvc.perform(post("/api/projects")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .with(csrf())
                         .content("""
                                 {
                                     "projectName": "TeamFlow",
@@ -132,6 +139,7 @@ class ProjectControllerTest {
                 .thenReturn(Optional.of(response));
 
         mockMvc.perform(put("/api/projects/1")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -158,6 +166,7 @@ class ProjectControllerTest {
 
         mockMvc.perform(put("/api/projects/99")
                         .contentType(MediaType.APPLICATION_JSON)
+                        .with(csrf())
                         .content("""
                                 {
                                     "projectName": "TeamFlow",
@@ -178,7 +187,8 @@ class ProjectControllerTest {
         when(projectService.deleteProjectById(1L))
                 .thenReturn(true);
 
-        mockMvc.perform(delete("/api/projects/1"))
+        mockMvc.perform(delete("/api/projects/1")
+                .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(projectService).deleteProjectById(1L);
@@ -191,7 +201,8 @@ class ProjectControllerTest {
         when(projectService.deleteProjectById(99L))
                 .thenReturn(false);
 
-        mockMvc.perform(delete("/api/projects/99"))
+        mockMvc.perform(delete("/api/projects/99")
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -201,7 +212,8 @@ class ProjectControllerTest {
         when(projectService.assignEmployeeToProject(1L, 10L))
                 .thenReturn(true);
 
-        mockMvc.perform(put("/api/projects/1/employees/10"))
+        mockMvc.perform(put("/api/projects/1/employees/10")
+                .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(projectService).assignEmployeeToProject(1L, 10L);
@@ -213,7 +225,8 @@ class ProjectControllerTest {
         when(projectService.assignEmployeeToProject(1L, 10L))
                 .thenReturn(false);
 
-        mockMvc.perform(put("/api/projects/1/employees/10"))
+        mockMvc.perform(put("/api/projects/1/employees/10")
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -223,7 +236,8 @@ class ProjectControllerTest {
         when(projectService.removeEmployeeFromProject(1L, 10L))
                 .thenReturn(true);
 
-        mockMvc.perform(delete("/api/projects/1/employees/10"))
+        mockMvc.perform(delete("/api/projects/1/employees/10")
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(projectService).removeEmployeeFromProject(1L, 10L);
@@ -235,7 +249,8 @@ class ProjectControllerTest {
         when(projectService.removeEmployeeFromProject(1L, 10L))
                 .thenReturn(false);
 
-        mockMvc.perform(delete("/api/projects/1/employees/10"))
+        mockMvc.perform(delete("/api/projects/1/employees/10")
+                        .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -249,7 +264,8 @@ class ProjectControllerTest {
                         "Project has reached its maximum team size of 1"
                 ));
 
-        mockMvc.perform(put("/api/projects/1/employees/11"))
+        mockMvc.perform(put("/api/projects/1/employees/11")
+                .with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.error").value("Allocation Conflict"))
