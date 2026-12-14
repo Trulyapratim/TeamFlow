@@ -30,7 +30,7 @@ class EmployeeServiceTest {
 
         // 2. Inject the mock into EmployeeService
         EmployeeService employeeService =
-                new EmployeeService(employeeRepository);
+                new EmployeeService(employeeRepository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         // 3. Prepare the incoming request
         EmployeeCreateRequest request =
@@ -80,7 +80,7 @@ class EmployeeServiceTest {
     void getAllEmployees_shouldReturnEmployeeResponses(){
         // Arrange
         EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
-        EmployeeService employeeService = new EmployeeService(employeeRepository);
+        EmployeeService employeeService = new EmployeeService(employeeRepository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         Employee employee1 = new Employee(
                 "Aman",
@@ -119,7 +119,7 @@ class EmployeeServiceTest {
 
         // Arrange
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         Employee employee = new Employee(
                 "Aman",
@@ -149,7 +149,7 @@ class EmployeeServiceTest {
 
         // Arrange
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         when(repository.findById(99L))
                 .thenReturn(Optional.empty());
@@ -172,7 +172,7 @@ class EmployeeServiceTest {
 
         // Arrange
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         Employee employee = new Employee(
                 "Aman",
@@ -215,7 +215,7 @@ class EmployeeServiceTest {
 
         // Arrange
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         EmployeeUpdateRequest request = new EmployeeUpdateRequest(
                 "Aman",
@@ -242,7 +242,7 @@ class EmployeeServiceTest {
     void deleteEmployee_shouldRemoveAssociationsAndDeleteEmployee() {
 
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         Employee employee = new Employee(
                 "Aman",
@@ -279,7 +279,7 @@ class EmployeeServiceTest {
     void deleteEmployee_shouldReturnFalseWhenNotFound() {
 
         EmployeeRepository repository = mock(EmployeeRepository.class);
-        EmployeeService service = new EmployeeService(repository);
+        EmployeeService service = new EmployeeService(repository, org.mockito.Mockito.mock(com.teamflow.auth.repository.UserAccountRepository.class));
 
         when(repository.findById(99L))
                 .thenReturn(Optional.empty());

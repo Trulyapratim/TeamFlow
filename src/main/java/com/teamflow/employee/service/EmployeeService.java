@@ -17,7 +17,10 @@ public class EmployeeService {
 
     private final EmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository) {
+    private final com.teamflow.auth.repository.UserAccountRepository accounts;
+
+    public EmployeeService(EmployeeRepository employeeRepository, com.teamflow.auth.repository.UserAccountRepository accounts) {
+        this.accounts=accounts;
         this.employeeRepository = employeeRepository;
     }
     // creating employee by passing request
@@ -70,10 +73,14 @@ public class EmployeeService {
     }
 
     // update Employee
+    @Transactional
     public Optional<EmployeeResponse> updateEmployee(Long id, EmployeeUpdateRequest request) {
         return employeeRepository.findById(id).map(existingEmployee -> {
             // Step 1: Update the fields using setters
             existingEmployee.setName(request.name());
+            if(!existingEmployee.getEmail().equals(request.email())){
+                accounts.findByEmployeeId(id).ifPresent(a->a.rename(request.email().strip().toLowerCase(java.util.Locale.ROOT)));
+            }
             existingEmployee.setEmail(request.email());
             existingEmployee.setDesignation(request.designation());
             existingEmployee.setSalary(request.salary());
@@ -109,6 +116,8 @@ public class EmployeeService {
 
         employee.getProjects().clear();
 
+        accounts.findByEmployeeId(id).ifPresent(accounts::delete);
+        accounts.flush();
         employeeRepository.delete(employee);
 
         return true;

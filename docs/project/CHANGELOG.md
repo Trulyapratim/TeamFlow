@@ -1,5 +1,12 @@
 ## v2.8 — 2026-12-01
 
+## M4.3 · v3.1 — Provision employee logins and revoke stale sessions
+
+Set TEAMFLOW_BOOTSTRAP=true with TEAMFLOW_ADMIN_USERNAME and TEAMFLOW_ADMIN_PASSWORD for first startup only. Remove afterward. Existing admins are preserved. ADMIN POST /api/admin/employees/{employeeId}/account with initialPassword returns 201 and accountId. PATCH /api/admin/accounts/{accountId}/status accepts enabled. Employee usernames follow lowercase trimmed email. POST /api/auth/change-password requires currentPassword and newPassword (12+ characters, max 72 UTF-8 bytes). Change temporary passwords before business operations, then log in again. Account version checks reject stale sessions on the next API request. Employee deletion removes its login.
+
+Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 116, Failures: 0, Errors: 0, Skipped: 0
+
+
 ## M4.2 · v3.0 — Authenticate JSON requests using HTTP sessions
 
 GET /api/auth/csrf returns token and headerName. Send that header with cookies on every write. POST /api/auth/login with username and password returns username, role, employeeId and passwordChangeRequired, also available at GET /api/auth/me. Refresh CSRF after login and POST /api/auth/logout (204). Sessions expire after 30 idle minutes. Use prod profile over HTTPS. Missing authentication returns 401, forbidden roles and invalid CSRF return 403.

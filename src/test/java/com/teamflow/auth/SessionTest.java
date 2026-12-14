@@ -39,4 +39,22 @@ class SessionTest extends AbstractPostgresIntegrationTest {
         mvc.perform(post("/api/auth/logout").session(session).with(csrf())).andExpect(status().isNoContent());
         org.junit.jupiter.api.Assertions.assertTrue(session.isInvalid());
     }
+    @Autowired AccountService service;
+    @Autowired com.teamflow.employee.repository.EmployeeRepository employees;
+    @Autowired com.teamflow.employee.service.EmployeeService employeeService;
+
+    @Test void accountLifecycle() throws Exception {
+        var employee=employees.save(new com.teamflow.employee.entity.Employee("Test","new@example.org","QA",java.math.BigDecimal.TEN));
+        var id=service.provision(employee.getId(),"initial-secret");
+        var session=login(employee.getEmail(),"initial-secret");
+        mvc.perform(get("/api/employee/me").session(session)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/auth/change-password").session(session).with(csrf()).contentType("application/json")
+            .content("{\"currentPassword\":\"initial-secret\",\"newPassword\":\"changed-secret\"}"))
+            .andExpect(status().isNoContent());
+        var active=login(employee.getEmail(),"changed-secret");
+        service.status(id,"operator",false);
+        mvc.perform(get("/api/auth/me").session(active)).andExpect(status().isUnauthorized());
+        employeeService.deleteEmployeeById(employee.getId());
+        org.junit.jupiter.api.Assertions.assertFalse(accounts.existsById(id));
+    }
 }

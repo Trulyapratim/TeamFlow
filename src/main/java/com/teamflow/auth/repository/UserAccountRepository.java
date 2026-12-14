@@ -8,6 +8,8 @@ import java.util.Optional;
 public interface UserAccountRepository
         extends JpaRepository<UserAccount, Long> {
 
+    boolean existsByRole(com.teamflow.auth.model.Role role);
     Optional<UserAccount> findByEmployeeId(Long id);
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths="employee")
     Optional<UserAccount> findByUsername(String username);
 }
