@@ -17,3 +17,9 @@ Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 11
 Set TEAMFLOW_BOOTSTRAP=true with TEAMFLOW_ADMIN_USERNAME and TEAMFLOW_ADMIN_PASSWORD for first startup only. Remove afterward. Existing admins are preserved. ADMIN POST /api/admin/employees/{employeeId}/account with initialPassword returns 201 and accountId. PATCH /api/admin/accounts/{accountId}/status accepts enabled. Employee usernames follow lowercase trimmed email. POST /api/auth/change-password requires currentPassword and newPassword (12+ characters, max 72 UTF-8 bytes). Change temporary passwords before business operations, then log in again. Account version checks reject stale sessions on the next API request. Employee deletion removes its login.
 
 Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 116, Failures: 0, Errors: 0, Skipped: 0
+
+## M5.1 · v3.2 — Expose employee self-service profile and projects
+
+EMPLOYEE GET /api/employee/me returns own id, name, designation, email and salary. GET /api/employee/my-projects returns projectId, projectName, clientName, startDate and status ordered by project ID. Identity comes from the authenticated login. Unlinked accounts are forbidden.
+
+Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 117, Failures: 0, Errors: 0, Skipped: 0

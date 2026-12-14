@@ -57,4 +57,13 @@ class SessionTest extends AbstractPostgresIntegrationTest {
         employeeService.deleteEmployeeById(employee.getId());
         org.junit.jupiter.api.Assertions.assertFalse(accounts.existsById(id));
     }
+    @Test void employeeOnlySeesOwnProfile() throws Exception {
+        var e=employees.save(new com.teamflow.employee.entity.Employee("Owner","own@example.org","QA",java.math.BigDecimal.TEN));
+        accounts.save(new UserAccount(e.getEmail(),encoder.encode("secret"),Role.EMPLOYEE,true,e));
+        var session=login(e.getEmail(),"secret");
+        mvc.perform(get("/api/employee/me?employeeId=999").session(session))
+            .andExpect(jsonPath("$.id").value(e.getId())).andExpect(jsonPath("$.passwordHash").doesNotExist());
+        mvc.perform(get("/api/employee/my-projects").session(session)).andExpect(content().json("[]"));
+        mvc.perform(get("/api/employees").session(session)).andExpect(status().isForbidden());
+    }
 }
