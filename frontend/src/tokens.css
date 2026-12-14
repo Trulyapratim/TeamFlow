@@ -1,0 +1,17 @@
+/* Hallmark v2.0.0 · shape: app screen · theme: custom */
+:root {
+  --canvas: #f6f7f4;
+  --paper: #fff;
+  --ink: #19241e;
+  --muted: #54635b;
+  --line: #dce3dd;
+  --accent: #205d47;
+  --accent-hover: #174835;
+  --accent-soft: #e4f2e9;
+  --neutral: #ebeeea;
+  --blue-soft: #e8eef8;
+  --blue: #36557e;
+  --danger: #9b342d;
+  --transparent: transparent;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
