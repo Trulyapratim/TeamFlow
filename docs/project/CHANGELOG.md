@@ -1,5 +1,12 @@
 ## v2.8 — 2026-12-01
 
+## M4.1 · v2.9 — Implement database user lookup and BCrypt
+
+Account usernames map to Spring roles and enabled flags. Before upgrading an existing database with user_accounts, back it up and run src/main/resources/db/migration/V1__account_sessions.sql once using psql with ON_ERROR_STOP. This manual, idempotent baseline adds password-change and session-version defaults. Empty databases use the existing Hibernate schema setup.
+
+Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 114, Failures: 0, Errors: 0, Skipped: 0
+
+
 - Promoted the **M3.1 allocation implementation checkpoint** after owner-reported 14/14 controller, 4/4 review service, 2/2 confirmation unit, 6/6 PostgreSQL integration, and **101/101 clean Maven regression** test executions. Source pushed at `8c91165` after `e14004c`.
 - Documented confirmed read/confirm API split: `GET /draft` returns saved ID-only draft; `GET /draft/review` returns current database eligibility; `POST /confirm` commits transactionally, removing draft only on success.
 - Reconciled canonical plural `/api/admin/allocations` route **as a required local refactor**: published source remains singular at `8c91165` and the route-specific tests must rerun before merging.

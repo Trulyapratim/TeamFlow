@@ -7,6 +7,7 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class SecurityConfig {
+    @Bean org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder encoder(){return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();}
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http)
         throws Exception{

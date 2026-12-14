@@ -34,4 +34,13 @@ class DatabaseUserDetailsServiceTest {
                 () -> databaseUserDetailsService.loadUserByUsername("unknown")
         );
     }
+
+    @Test void mapsDisabledEmployee() {
+        var account = new com.teamflow.auth.model.UserAccount("user","hash",
+                com.teamflow.auth.model.Role.EMPLOYEE,false,null);
+        when(userAccountRepository.findByUsername("user")).thenReturn(Optional.of(account));
+        var details = databaseUserDetailsService.loadUserByUsername("user");
+        org.junit.jupiter.api.Assertions.assertFalse(details.isEnabled());
+        org.junit.jupiter.api.Assertions.assertEquals("[ROLE_EMPLOYEE]", details.getAuthorities().toString());
+    }
 }

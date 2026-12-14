@@ -56,4 +56,24 @@ public class UserAccount {
     public Role getRole() {
         return role;
     }
+
+    @Column(nullable=false, columnDefinition="boolean default false")
+    private boolean passwordChangeRequired;
+
+    @Column(nullable=false, columnDefinition="bigint default 0")
+    private long sessionVersion;
+
+    public long getSessionVersion(){return sessionVersion;}
+    public Long getId(){return id;}
+    public Employee getEmployee(){return employee;}
+    public String getPasswordHash(){return passwordHash;}
+    public boolean isEnabled(){return enabled;}
+    public boolean isPasswordChangeRequired(){return passwordChangeRequired;}
+    public void setEnabled(boolean value){enabled=value; sessionVersion++;}
+    public void rename(String value){username=value; sessionVersion++;}
+    public void changePassword(String hash, boolean temporary){
+        passwordHash=hash;
+        passwordChangeRequired=temporary;
+        sessionVersion++;
+    }
 }
