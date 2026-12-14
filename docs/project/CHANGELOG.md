@@ -1,5 +1,12 @@
 ## v2.8 — 2026-12-01
 
+## M5.2 · v3.3 — Report project capacity and assignment membership
+
+ADMIN GET /api/projects/{id}/employees and /api/employees/{id}/projects return arrays or 404 for absent parents. GET /api/admin/allocations lists assignment pairs (paged from M5.3). Project responses add assignedEmployeeCount, remainingCapacity and utilizationPercentage rounded to two decimals. Hibernate subselect fetching groups membership reads. Integration coverage authenticates an admin, creates and confirms a draft and reads both sides.
+
+Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 118, Failures: 0, Errors: 0, Skipped: 0
+
+
 ## M5.1 · v3.2 — Expose employee self-service profile and projects
 
 EMPLOYEE GET /api/employee/me returns own id, name, designation, email and salary. GET /api/employee/my-projects returns projectId, projectName, clientName, startDate and status ordered by project ID. Identity comes from the authenticated login. Unlinked accounts are forbidden.

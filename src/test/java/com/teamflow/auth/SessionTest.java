@@ -66,4 +66,22 @@ class SessionTest extends AbstractPostgresIntegrationTest {
         mvc.perform(get("/api/employee/my-projects").session(session)).andExpect(content().json("[]"));
         mvc.perform(get("/api/employees").session(session)).andExpect(status().isForbidden());
     }
+    @Autowired com.teamflow.project.repository.ProjectRepository projects;
+
+    @Test void assignmentViews() throws Exception {
+        accounts.save(new UserAccount("manager",encoder.encode("secret"),Role.ADMIN,true,null));
+        var session=login("manager","secret");
+        var e=employees.save(new com.teamflow.employee.entity.Employee("Member","member@example.org","QA",java.math.BigDecimal.TEN));
+        var p=new com.teamflow.project.entity.Project("Demo","Client",java.time.LocalDate.now(),
+                java.math.BigDecimal.TEN,3,com.teamflow.project.entity.ProjectStatus.ACTIVE);
+        projects.save(p);
+        mvc.perform(post("/api/admin/allocations/draft").session(session).with(csrf()).contentType("application/json")
+            .content("{\"employeeId\":"+e.getId()+",\"projectIds\":["+p.getId()+"]}")).andExpect(status().is2xxSuccessful());
+        mvc.perform(post("/api/admin/allocations/confirm").session(session).with(csrf())).andExpect(status().is2xxSuccessful());
+        mvc.perform(get("/api/employees/"+e.getId()+"/projects").session(session))
+            .andExpect(jsonPath("$[0].utilizationPercentage").value(33.33)).andExpect(jsonPath("$[0].remainingCapacity").value(2));
+        mvc.perform(get("/api/projects/"+p.getId()+"/employees").session(session)).andExpect(jsonPath("$[0].name").value("Member"));
+        mvc.perform(get("/api/admin/allocations").session(session)).andExpect(jsonPath("$[0].employeeId").value(e.getId()));
+        mvc.perform(get("/api/projects/999999/employees").session(session)).andExpect(status().isNotFound());
+    }
 }

@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
@@ -121,15 +122,7 @@ public class ProjectService {
     // Convert Entity into Response DTO
     private ProjectResponse toResponse(Project project) {
 
-        return new ProjectResponse(
-                project.getId(),
-                project.getProjectName(),
-                project.getClientName(),
-                project.getStartDate(),
-                project.getBudget(),
-                project.getMaxTeamSize(),
-                project.getStatus()
-        );
+        return ProjectResponse.from(project);
     }
 
 
