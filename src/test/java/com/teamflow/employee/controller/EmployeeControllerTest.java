@@ -3,16 +3,20 @@ package com.teamflow.employee.controller;
 import com.teamflow.employee.dto.EmployeeUpdateRequest;
 import com.teamflow.employee.service.EmployeeService;
 
+import com.teamflow.security.SecurityConfig;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.any;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -51,7 +55,9 @@ import java.util.Optional;
 //
 //The $ represents the root of the JSON document.
 
+@Import(SecurityConfig.class)
 @WebMvcTest(EmployeeController.class)
+@WithMockUser(roles = "ADMIN")
 class EmployeeControllerTest {
 
     @Autowired
@@ -61,6 +67,7 @@ class EmployeeControllerTest {
     private EmployeeService employeeService;
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void createEmployee_shouldReturn201() throws Exception {
 
         // Arrange
@@ -77,6 +84,7 @@ class EmployeeControllerTest {
 
         // Act + Assert
         mockMvc.perform(post("/api/employees")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
@@ -99,6 +107,7 @@ class EmployeeControllerTest {
 
 
     @Test
+    @WithMockUser(roles = "ADMIN")
     void getAllEmployees_shouldReturn200() throws Exception {
 
         // Arrange
@@ -168,6 +177,7 @@ class EmployeeControllerTest {
                 .thenReturn(Optional.of(response));
 
         mockMvc.perform(put("/api/employees/1")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
@@ -189,7 +199,8 @@ class EmployeeControllerTest {
         when(employeeService.deleteEmployeeById(1L))
                 .thenReturn(true);
 
-        mockMvc.perform(delete("/api/employees/1"))
+        mockMvc.perform(delete("/api/employees/1")
+                .with(csrf()))
                 .andExpect(status().isNoContent());
 
         verify(employeeService).deleteEmployeeById(1L);
@@ -202,7 +213,8 @@ class EmployeeControllerTest {
         when(employeeService.deleteEmployeeById(99L))
                 .thenReturn(false);
 
-        mockMvc.perform(delete("/api/employees/99"))
+        mockMvc.perform(delete("/api/employees/99")
+                .with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -210,6 +222,7 @@ class EmployeeControllerTest {
     void createEmployee_shouldReturn400ForInvalidRequest() throws Exception {
 
         mockMvc.perform(post("/api/employees")
+                        .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                             {
@@ -227,5 +240,26 @@ class EmployeeControllerTest {
                 .createEmployee(any(EmployeeCreateRequest.class));
     }
 
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void createEmployee_shouldReturn403WithoutCsrf() throws Exception {
+
+        mockMvc.perform(post("/api/employees")
+                        // No .with(csrf()) here — intentionally!
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {
+                            "name": "Rahul",
+                            "email": "rahul@example.com",
+                            "designation": "Developer",
+                            "salary": 50000.00
+                        }
+                        """))
+                .andExpect(status().isForbidden());
+
+        verify(employeeService, never())
+                .createEmployee(any(EmployeeCreateRequest.class));
+    }
 
 }

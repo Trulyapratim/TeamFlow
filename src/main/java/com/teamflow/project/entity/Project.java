@@ -121,6 +121,7 @@ public class Project {
     // Bi - directional helper method
 // ... existing fields ...
 
+    @org.hibernate.annotations.Fetch(org.hibernate.annotations.FetchMode.SUBSELECT)
     @ManyToMany
     @JoinTable(
             name = "employee_project",

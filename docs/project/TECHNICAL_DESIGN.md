@@ -1,5 +1,7 @@
 # TeamFlow — Technical Design
 
+> **Current through M5.3 (v3.4).** See [verified backend contracts](BACKEND_MILESTONES.md). Older status and route proposals below are historical. Management uses /api/employees and /api/projects, allocation uses /api/admin/allocations, and self-service uses /api/employee. React integration remains M6.
+
 > **Current source/design alignment note (2026-12-01, v2.8):** M3.1 now has session-backed ID-only draft, read-only live review at `/draft/review`, and sorted-lock transactional multi-project confirm, with 6/6 PostgreSQL integration and 101/101 full suite passes reported by the owner. Route prefix is being normalized from code's singular `/api/admin/allocation` to canonical plural `/api/admin/allocations`; tests must rerun. Historical November design notes below are not present-tense implementation status. ADMIN security is still absent; defer non-local deployment.
 
 
@@ -663,3 +665,11 @@ Never commit production credentials, `.env` files containing secrets, or real us
 - `spring.jpa.hibernate.ddl-auto=update`, SQL printing, and verbose MVC logs are local-development settings, not a production migration/logging strategy.
 - The source archive has no Spring Security dependency/configuration, no React source or Docker/CI/migration assets.
 - Technical decisions about the draft workflow have **not** changed. Refer to `CURRENT_STATE_2026-11-19.md` for the implementation ledger and `NEXT_MILESTONE_M3_1.md` for the next incremental work.
+
+## M5.3 decisions
+
+- TD-02, TD-08 and TD-09 use administrator provisioning, email-based employee usernames and mandatory initial password changes. Recovery by email is deferred.
+- TD-03 removes linked accounts during employee deletion. Account versions invalidate existing authenticated sessions on their next protected API request.
+- TD-05 uses a manual idempotent PostgreSQL upgrade for existing account tables pending a general migration tool. Fresh databases still use Hibernate.
+- Employee and project searches use Spring Data specifications. Assignment rows use a parameterized join and a matching count query, with sort expressions selected from an allowlist. Existing collection routes still return arrays.
+- TD-06 targets same-origin cookies. M6 should fetch CSRF before login and after each authentication transition, then request the current identity before rendering protected routes.

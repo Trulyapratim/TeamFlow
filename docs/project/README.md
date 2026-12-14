@@ -79,3 +79,5 @@ See **`CURRENT_STATE_2026-11-30.md`** for the latest verification checkpoint, an
 ## Historical verification — 2026-11-10 (superseded as current-state source by the 2026-11-19 audit)
 
 The project owner ran `./mvnw -Dtest=ProjectConcurrencyIntegrationTest test`: 1 test passed, 0 failures, 0 errors, 0 skipped. Testcontainers 2.0.5 started `postgres:18-alpine`; Hibernate reported PostgreSQL 18.6 and the isolated database `teamflow_test`. The tested single-project final-seat race produced one assignment success, one service-level allocation conflict, and a final join-table count of five. See `evidence/postgresql-concurrency-integration-2026-11-10.md`. The 47-test result is historical; the new aggregate 67/67 result is recorded in `evidence/postgresql-concurrency-full-suite-2026-11-20.md`.
+
+[Current backend milestones and verification](BACKEND_MILESTONES.md) supersede historical status notes.

@@ -1,5 +1,7 @@
 # TeamFlow — Employee API (local development baseline)
 
+> **Current through M5.3 (v3.4).** See [verified backend contracts](BACKEND_MILESTONES.md). Older status and route proposals below are historical. Management uses /api/employees and /api/projects, allocation uses /api/admin/allocations, and self-service uses /api/employee. React integration remains M6.
+
 **Documentation version:** 1.4  
 **Last updated:** 2026-11-07  
 **Status:** All five CRUD endpoints and the listed Employee create-request edge cases have been manually verified. Initial automated coverage is also in place: 8 Employee service tests and 8 Employee MVC/controller tests pass; the latest full Maven suite reports 42 passed, 0 failures, 0 errors, and 0 skipped (including the Project and relationship suites). See the automated verification section for exact scope and remaining gaps.

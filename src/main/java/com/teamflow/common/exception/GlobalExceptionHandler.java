@@ -106,4 +106,9 @@ public class GlobalExceptionHandler {
                 .body(error);
     }
 
+
+    @ExceptionHandler({IllegalArgumentException.class,org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ApiErrorResponse> invalidInput(){
+        return ResponseEntity.badRequest().body(new ApiErrorResponse(400,"Bad Request","Invalid request parameters",Map.of()));
+    }
 }
