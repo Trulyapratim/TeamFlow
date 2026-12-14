@@ -32,7 +32,9 @@ public class SessionController {
         provider.setPasswordEncoder(encoder);
     }
 
-    record Login(String username,String password){}
+    record Login(String username,String password){
+        @Override public String toString(){return "Login[redacted]";}
+    }
     record Identity(String username,Role role,Long employeeId,boolean passwordChangeRequired){}
     private Identity identity(UserAccount a){
         return new Identity(a.getUsername(),a.getRole(),a.getEmployee()==null?null:a.getEmployee().getId(),

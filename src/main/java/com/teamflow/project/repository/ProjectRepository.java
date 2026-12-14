@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
-public interface ProjectRepository extends JpaRepository<Project, Long> {
+public interface ProjectRepository extends JpaRepository<Project, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Project> {
 
     // Existing methods inherited from JpaRepository
 

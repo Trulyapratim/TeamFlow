@@ -1,5 +1,7 @@
 # TeamFlow — Project Brief
 
+> **Current through M5.3 (v3.4).** See [verified backend contracts](BACKEND_MILESTONES.md). Older status and route proposals below are historical. Management uses /api/employees and /api/projects, allocation uses /api/admin/allocations, and self-service uses /api/employee. React integration remains M6.
+
 **Documentation version:** 0.3 (implementation-status correction only)  
 **Status:** Planning / requirements baseline  
 **Last updated:** 2026-11-19 (requirements unchanged)

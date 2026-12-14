@@ -1,5 +1,7 @@
 # TeamFlow — Allocation API and Business Rules
 
+> **Current through M5.3 (v3.4).** See [verified backend contracts](BACKEND_MILESTONES.md). Older status and route proposals below are historical. Management uses /api/employees and /api/projects, allocation uses /api/admin/allocations, and self-service uses /api/employee. React integration remains M6.
+
 **API contract version:** 0.4 — M3.1 completed; canonical route alignment pending local verification  
 **Prepared:** 2026-11-07; audited against source 2026-11-19  
 **Milestone:** M3.1 — Allocation business logic and API boundaries  

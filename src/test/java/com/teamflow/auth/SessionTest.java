@@ -81,7 +81,42 @@ class SessionTest extends AbstractPostgresIntegrationTest {
         mvc.perform(get("/api/employees/"+e.getId()+"/projects").session(session))
             .andExpect(jsonPath("$[0].utilizationPercentage").value(33.33)).andExpect(jsonPath("$[0].remainingCapacity").value(2));
         mvc.perform(get("/api/projects/"+p.getId()+"/employees").session(session)).andExpect(jsonPath("$[0].name").value("Member"));
-        mvc.perform(get("/api/admin/allocations").session(session)).andExpect(jsonPath("$[0].employeeId").value(e.getId()));
+        mvc.perform(get("/api/admin/allocations").session(session)).andExpect(jsonPath("$.content[0].employeeId").value(e.getId()));
+        mvc.perform(get("/api/employees/search?search=MEM&assigned=true&designation=qa&sort=name,desc").session(session))
+                .andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/projects/search?status=ACTIVE&hasCapacity=true&size=1").session(session))
+                .andExpect(jsonPath("$.content[0].assignedEmployeeCount").value(1));
+        mvc.perform(get("/api/admin/allocations?search=client&page=4").session(session)).andExpect(jsonPath("$.content").isEmpty());
+        for(String query: java.util.List.of("sort=password","size=101","page=-1","assigned=nope"))
+            mvc.perform(get("/api/employees/search?"+query).session(session)).andExpect(status().isBadRequest());
         mvc.perform(get("/api/projects/999999/employees").session(session)).andExpect(status().isNotFound());
+    }
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    @Test @org.springframework.transaction.annotation.Transactional
+    void baselineUpgradesExistingRowsAndCanRepeat() throws Exception {
+        jdbc.execute("create temporary table user_accounts(id bigint primary key) on commit drop");
+        jdbc.execute("insert into user_accounts values (1)");
+        var migration=new org.springframework.core.io.ClassPathResource("db/migration/V1__account_sessions.sql");
+        for(int i=0;i<2;i++) for(String statement:migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8).split(";")){
+            if(!statement.isBlank()) jdbc.execute(statement);
+        }
+        org.junit.jupiter.api.Assertions.assertEquals(1,jdbc.queryForObject(
+            "select count(*) from user_accounts where not password_change_required and session_version=0",Integer.class));
+    }
+
+    @Test void browserTokenAndSessionRotation() throws Exception {
+        accounts.save(new UserAccount("browser",encoder.encode("browser-test"),Role.ADMIN,true,null));
+        var result=mvc.perform(get("/api/auth/csrf")).andReturn();
+        var original=(MockHttpSession)result.getRequest().getSession(false);
+        var json=new tools.jackson.databind.ObjectMapper().readTree(result.getResponse().getContentAsString());
+        var login=mvc.perform(post("/api/auth/login").session(original)
+                .header(json.get("headerName").asString(),json.get("token").asString())
+                .contentType("application/json").content("{\"username\":\"browser\",\"password\":\"browser-test\"}"))
+                .andExpect(status().isOk()).andReturn();
+        org.junit.jupiter.api.Assertions.assertTrue(original.isInvalid());
+        var session=(MockHttpSession)login.getRequest().getSession(false);
+        mvc.perform(get("/api/projects/search").session(session)).andExpect(status().isOk());
+        mvc.perform(post("/api/auth/logout").session(session)).andExpect(status().isForbidden());
     }
 }

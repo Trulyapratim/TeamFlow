@@ -1,5 +1,7 @@
 # TeamFlow — Project API (local development baseline)
 
+> **Current through M5.3 (v3.4).** See [verified backend contracts](BACKEND_MILESTONES.md). Older status and route proposals below are historical. Management uses /api/employees and /api/projects, allocation uses /api/admin/allocations, and self-service uses /api/employee. React integration remains M6.
+
 **Documentation version:** 2.0  
 **Last updated:** 2026-11-07  
 **Status:** All five Project CRUD routes plus direct Employee assignment/removal routes are implemented. Direct assignment now preserves idempotency, rejects new assignments to `COMPLETED` or full projects, and returns HTTP 409 for business conflicts. Project updates reject `maxTeamSize` values below the current team size. Transactional assignment/update/removal use a pessimistic Project-row lookup. The owner reported 17 Project service tests, 13 Project controller tests, and a full Maven suite of 47 passed with 0 failures, 0 errors, and 0 skipped. Actual PostgreSQL lock serialization remains unverified pending an integration test.

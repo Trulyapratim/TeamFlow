@@ -1,5 +1,16 @@
 ## v2.8 — 2026-12-01
 
+## M5.3 · v3.4 — Page and filter directories and assignment reports
+
+ADMIN GET /api/employees/search supports search across name, email and designation, exact designation and assigned. GET /api/projects/search supports project or client search, status and hasCapacity (open places and not completed). GET /api/admin/allocations supports employeeId, projectId, status and employee or project name search. Filters combine with AND. Text search is literal, trimmed and case-insensitive.
+
+Each response contains content, page, size, totalElements, totalPages, first and last. Default page=0 and size=10 (1–100). Use sort=name,desc for example. Employee fields are id, name, email, designation, salary. Project fields are id, projectName, clientName, startDate, budget, maxTeamSize, status. Assignment fields are employeeId, employeeName, projectId, projectName, status. Default order and tie-breakers use ascending IDs, employee first for pairs. Invalid sort, bounds or filter types return 400. Existing employee and project lists remain arrays.
+
+Final checks cover browser CSRF headers, session rotation, account migration replay and authenticated draft confirmation. Next milestone is M6 React integration.
+
+Verified with Java 21, PostgreSQL Testcontainers and sh mvnw test. Tests run: 120, Failures: 0, Errors: 0, Skipped: 0
+
+
 ## M5.2 · v3.3 — Report project capacity and assignment membership
 
 ADMIN GET /api/projects/{id}/employees and /api/employees/{id}/projects return arrays or 404 for absent parents. GET /api/admin/allocations lists assignment pairs (paged from M5.3). Project responses add assignedEmployeeCount, remainingCapacity and utilizationPercentage rounded to two decimals. Hibernate subselect fetching groups membership reads. Integration coverage authenticates an admin, creates and confirms a draft and reads both sides.

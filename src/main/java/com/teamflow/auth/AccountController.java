@@ -19,9 +19,13 @@ public class AccountController {
         return args->{if(enabled) service.bootstrap(name,password);};
     }
 
-    record Initial(String initialPassword){}
+    record Initial(String initialPassword){
+        @Override public String toString(){return "Initial[redacted]";}
+    }
     record Status(Boolean enabled){}
-    record Change(String currentPassword,String newPassword){}
+    record Change(String currentPassword,String newPassword){
+        @Override public String toString(){return "Change[redacted]";}
+    }
 
     @PostMapping("/api/admin/employees/{employeeId}/account")
     @ResponseStatus(HttpStatus.CREATED)
