@@ -1,0 +1,42 @@
+package com.teamflow.auth;
+
+import com.teamflow.auth.model.*;
+import com.teamflow.auth.repository.UserAccountRepository;
+import com.teamflow.testsupport.AbstractPostgresIntegrationTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(properties="spring.jpa.hibernate.ddl-auto=create-drop")
+@AutoConfigureMockMvc
+class SessionTest extends AbstractPostgresIntegrationTest {
+    @Autowired MockMvc mvc;
+    @Autowired UserAccountRepository accounts;
+    @Autowired BCryptPasswordEncoder encoder;
+
+    MockHttpSession login(String name,String password) throws Exception {
+        return (MockHttpSession)mvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                .content("{\"username\":\""+name+"\",\"password\":\""+password+"\"}"))
+                .andExpect(status().isOk()).andReturn().getRequest().getSession(false);
+    }
+
+    @Test void sessionLifecycle() throws Exception {
+        accounts.save(new UserAccount("boss",encoder.encode("secret"),Role.ADMIN,true,null));
+        mvc.perform(get("/api/auth/csrf")).andExpect(jsonPath("$.token").isNotEmpty());
+        mvc.perform(get("/api/auth/me")).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/auth/login")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/auth/login").with(csrf()).contentType("application/json")
+                .content("{\"username\":\"boss\",\"password\":\"wrong\"}")).andExpect(status().isUnauthorized());
+        var session=login("boss","secret");
+        mvc.perform(get("/api/auth/me").session(session)).andExpect(jsonPath("$.role").value("ADMIN"));
+        mvc.perform(post("/api/auth/logout").session(session).with(csrf())).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertTrue(session.isInvalid());
+    }
+}

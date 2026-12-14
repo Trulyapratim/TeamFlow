@@ -36,3 +36,4 @@ Latest result: **108 tests passed, 0 failures, 0 errors, 0 skipped.**
 
 ## 6. Design Decision
 Use HTTP session-based authentication for the initial TeamFlow implementation. JWT authentication is not part of the current scope.
+See [M4 backend milestones](BACKEND_MILESTONES.md) for current implementation and verification, superseding sections 4–5.

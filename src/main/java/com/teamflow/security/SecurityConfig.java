@@ -1,32 +1,36 @@
 package com.teamflow.security;
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 
 @Configuration
 public class SecurityConfig {
-    @Bean org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder encoder(){return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();}
-    @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http)
-        throws Exception{
-        http.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/admin/allocations/**")
-                //requestMatchers("/api/admin/allocations/**") allocation के सभी endpoints को match करता है।
-                .hasRole("ADMIN")
-                        .requestMatchers("/api/employees", "/api/employees/**")
-                        .hasRole("ADMIN")
-                        .requestMatchers("/api/projects", "/api/projects/**")
-                        .hasRole("ADMIN")
-                .anyRequest()
-                .authenticated()
-                // anyRequest().authenticated() बाकी requests
-                // के लिए कम से कम authenticated user होना जरूरी करता है।
-                // बाकी admin routes की role restrictions हम अगले batches में जोड़ेंगे।
-        );
+    @Bean BCryptPasswordEncoder encoder(){return new BCryptPasswordEncoder();}
+    @Bean HttpSessionSecurityContextRepository contexts(){return new HttpSessionSecurityContextRepository();}
 
-        // http.build() configured filter chain बनाता है।
-        return http.build();
+    public static void reject(HttpServletResponse response,int status) throws IOException {
+        response.setStatus(status);
+        response.setContentType("application/json");
+        String error=status==401?"Unauthorized":"Forbidden";
+        response.getWriter().write("{\"status\":"+status+",\"error\":\""+error+"\",\"message\":\""+error+"\",\"fieldErrors\":{}}");
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http.securityContext(c->c.securityContextRepository(contexts()))
+            .requestCache(c->c.disable())
+            .logout(c->c.disable())
+            .exceptionHandling(c->c.authenticationEntryPoint((q,r,e)->reject(r,401))
+                .accessDeniedHandler((q,r,e)->reject(r,403)))
+            .authorizeHttpRequests(auth->auth
+                .requestMatchers("/api/auth/csrf","/api/auth/login").permitAll()
+                .requestMatchers("/api/admin/**","/api/employees/**","/api/projects/**").hasRole("ADMIN")
+                .requestMatchers("/api/employee/**").hasRole("EMPLOYEE")
+                .anyRequest().authenticated()).build();
     }
 }
