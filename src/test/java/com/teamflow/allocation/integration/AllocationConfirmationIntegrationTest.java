@@ -50,6 +50,7 @@ class AllocationConfirmationIntegrationTest
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.update("DELETE FROM employee_project");
+        jdbcTemplate.update("DELETE FROM user_accounts");
         employeeRepository.deleteAll();
         projectRepository.deleteAll();
     }
