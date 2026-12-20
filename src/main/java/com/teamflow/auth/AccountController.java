@@ -27,6 +27,11 @@ public class AccountController {
         @Override public String toString(){return "Change[redacted]";}
     }
 
+    @GetMapping("/api/admin/accounts")
+    java.util.List<AccountService.EmployeeAccess> accounts() {
+        return service.employeeAccess();
+    }
+
     @PostMapping("/api/admin/employees/{employeeId}/account")
     @ResponseStatus(HttpStatus.CREATED)
     Map<String,Long> create(@PathVariable Long employeeId,@RequestBody Initial request){

@@ -38,7 +38,7 @@ export function Overview({data}) {
   </>;
 }
 
-export function AdminMenu({api,logout}) {
+export function AdminMenu({username,changePassword,endSession,logout}) {
   const [view,setView] = useState('');
   const [error,setError] = useState('');
   const dialog = React.useRef(null);
@@ -56,26 +56,26 @@ export function AdminMenu({api,logout}) {
     setError('');
     if (!dialog.current.open) dialog.current.showModal();
   }
-  function save(event) {
+  async function save(event) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     if(values.get('new')!==values.get('repeat')) return setError('New passwords do not match.');
-    try { api.change('admin',values.get('current'),values.get('new')); logout(); }
+    try { await changePassword(values.get('current'),values.get('new')); endSession(); }
     catch(problem) { setError(problem.message); }
   }
   return <div className="mode">
     <details ref={menu} className="account" onBlur={e=>{if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open=false;}}
       onKeyDown={e=>{if(e.key==='Escape') e.currentTarget.open=false;}}>
-      <summary><Avatar name="TeamFlow Admin"/><span>Administrator<small>admin@example.com</small></span>⌄</summary>
+      <summary><Avatar name="TeamFlow Admin"/><span>Administrator<small>{username}</small></span>⌄</summary>
       <div className="panel"><button onClick={()=>show('My profile')}>My profile</button>
         <button onClick={()=>show('Change password')}>Change password</button><button onClick={logout}>Sign out</button></div>
     </details>
     <dialog ref={dialog} className="panel inset" aria-label={view} onClose={()=>setView('')}>
       <div className="review-title"><h2>{view}</h2><button aria-label="Close" onClick={()=>dialog.current.close()}>×</button></div>
-      {view==='My profile' ? <div className="stack spaced"><strong>TeamFlow Administrator</strong>admin@example.com
+      {view==='My profile' ? <div className="stack spaced"><strong>TeamFlow Administrator</strong>{username}
         <button onClick={()=>show('Change password')}>Change password</button></div> :
         view && <form className="stack spaced" onSubmit={save}>
-          <small>Use a fictional password for this local demo.</small>
+          <small>You’ll sign in again after saving.</small>
           {['Current password','New password','Confirm new password'].map((label,i)=><label key={label} className="field">{label}
             <input type="password" name={['current','new','repeat'][i]} required minLength={i?12:1} placeholder={i?'At least 12 characters':''}/></label>)}
           {error && <p className="error" role="alert">{error}</p>}<button className="primary">Save and sign out</button>

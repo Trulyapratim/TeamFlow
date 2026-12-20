@@ -35,10 +35,33 @@ public class AccountService {
         }
     }
 
+    public record EmployeeAccess(Long employeeId, Long accountId, boolean enabled) {}
+
+    @Transactional(readOnly = true)
+    public java.util.List<EmployeeAccess> employeeAccess() {
+        return accounts.findAll().stream()
+                .filter(account -> account.getRole() == Role.EMPLOYEE && account.getEmployee() != null)
+                .map(account -> new EmployeeAccess(account.getEmployee().getId(), account.getId(), account.isEnabled()))
+                .toList();
+    }
+
+    public static class LoginConflict extends RuntimeException {
+        LoginConflict(String message) { super(message); }
+    }
+
     public Long provision(Long id,String password){
         var employee=employees.findById(id).orElseThrow();
-        var account=new UserAccount(employee.getEmail().strip().toLowerCase(Locale.ROOT),
-                hash(password),Role.EMPLOYEE,true,employee);
+        String username = employee.getEmail().strip().toLowerCase(Locale.ROOT);
+        if (accounts.findByEmployeeId(id).isPresent()) {
+            throw new LoginConflict("This employee already has a login. Refresh Accounts to see its status.");
+        }
+        if (accounts.findByUsername(username).isPresent()) {
+            throw new LoginConflict("Another account uses this email. Check the employee email before creating a login.");
+        }
+        if (username.length() > 100) {
+            throw new LoginConflict("The employee email exceeds the 100-character login limit.");
+        }
+        var account = new UserAccount(username, hash(password), Role.EMPLOYEE, true, employee);
         account.changePassword(account.getPasswordHash(),true);
         return accounts.saveAndFlush(account).getId();
     }
