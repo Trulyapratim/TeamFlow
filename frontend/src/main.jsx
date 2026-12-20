@@ -1,10 +1,10 @@
 import {Overview, AdminMenu, Avatar} from './Overview.jsx';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { allocation, createDemoApi} from './demo.js';
 import './styles.css';
+import { allocation, request as api, login, logout as signOut, getCurrentUser,
+  createLogin, changePassword, staffing, projectsWithMembers, accounts, profile } from './apiClient.js';
 
-const demoApi = createDemoApi();
 const sections = { dashboard: 'Dashboard', projects: 'Projects', employees: 'Employees', allocations: 'Allocate employees', assignments: 'Manage assignments', accounts: 'Accounts' };
 const statuses = ['PLANNED', 'ACTIVE', 'COMPLETED'];
 const titleCase = text => text[0].toUpperCase() + text.slice(1).toLowerCase();
@@ -26,23 +26,62 @@ function route() {
   return { page: Object.hasOwn(sections, page) ? page : 'dashboard', status: new URLSearchParams(query).get('status') };
 }
 
+function Load({ fetchData, children }) {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState('');
+  const [revision, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    fetchData().then(value => { if (active) setData(value); })
+      .catch(problem => { if (active) setError(problem.message); });
+    return () => { active = false; };
+  }, [fetchData, revision]);
+  if (error) return <><Feedback error={error}/><button onClick={()=>{
+    setError('');
+    retry(n=>n+1);
+  }}>Retry</button></>;
+  return data ? children(data, setData) : <p role="status">Loading…</p>;
+}
+
 function App() {
   const [{ page, status }, setRoute] = useState(route);
-  const [user, setUser] = useState(null);
-  const api = demoApi.request;
-  function logout() { demoApi.logout(); setUser(null); location.hash = ''; }
+  const [user, setUser] = useState(undefined);
+  const [error, setError] = useState('');
+  function endSession() {
+    setUser(null);
+    setError('');
+    location.hash = '';
+  }
+  async function logout() {
+    try { await signOut(); endSession(); }
+    catch (problem) { if (problem.status !== 401) setError(problem.message); }
+  }
+  useEffect(() => {
+    addEventListener('session-ended', endSession);
+    getCurrentUser().then(setUser).catch(problem => {
+      if (problem.status !== 401) setError(problem.message);
+      setUser(null);
+    });
+    return () => removeEventListener('session-ended', endSession);
+  }, []);
   useEffect(() => {
     const update = () => setRoute(route());
     addEventListener('hashchange', update);
     return () => removeEventListener('hashchange', update);
   }, []);
-  useEffect(() => { document.title = `${!user?'Sign in':user.admin?sections[page]:'My workspace'} | TeamFlow`; }, [page,user]);
+  useEffect(() => { document.title = `${!user?'Sign in':user.role==='ADMIN'?sections[page]:'My workspace'} | TeamFlow`; }, [page,user]);
 
-  if (!user) return <SignIn enter={identity=>{
-    if(identity.admin) location.hash='dashboard';
+  if (user === undefined) return <p role="status">Checking session…</p>;
+  if (!user) return <SignIn initialError={error} enter={identity=>{
+    setError('');
+    location.hash = 'dashboard';
     setUser(identity);
   }}/>;
-  if (!user.admin) return <Employee user={user} logout={logout}/>;
+  if (user.role === 'EMPLOYEE' || user.passwordChangeRequired) {
+    const props = {user, logout, endSession, sessionError: error};
+    if (user.passwordChangeRequired) return <Employee {...props} employee={{name:user.username}}/>;
+    return <Load fetchData={profile}>{data => <Employee {...props} {...data}/>}</Load>;
+  }
 
   return <>
     <header className="topbar"><div className="shell bar">
@@ -50,10 +89,15 @@ function App() {
       <nav aria-label="Workspace">{Object.entries(sections).map(([key, label]) =>
         <a key={key} href={`#${key}`} aria-current={page === key ? 'page' : undefined}>{label}</a>
       )}</nav>
-      <AdminMenu api={demoApi} logout={logout}/>
+      <AdminMenu username={user.username} changePassword={changePassword} endSession={endSession} logout={logout}/>
     </div></header>
     <main className="shell">
-      {page === 'dashboard' ? <Overview data={demoApi.snapshot()}/> : page === 'accounts' ? <Accounts/> : page === 'assignments' ? <Assignments key={location.hash}/> :
+      <Feedback error={error}/>
+      {page === 'dashboard' ? <Load fetchData={staffing}>{data => <Overview data={data}/>}</Load> :
+       page === 'accounts' ? <Load key={location.hash} fetchData={accounts}>{(records,setRecords) =>
+         <Accounts records={records} setRecords={setRecords}/>}</Load> :
+       page === 'assignments' ? <Load key={location.hash} fetchData={staffing}>{(data,setData) =>
+         <Assignments data={data} setData={setData}/>}</Load> :
        page === 'allocations' ? <Allocations api={api}/> :
        <Directory key={page + status} api={api} page={page} status={status}/>}
     </main>
@@ -90,9 +134,16 @@ function Directory({ api, page, status }) {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
+  const [teams, setTeams] = useState([]);
   useEffect(() => {
     let current = true;
-    api(path).then(result => { if (current) setRecords(result); })
+    const load = projects ? api(path).then(projects => ({projects})) : staffing();
+    load.then(result => {
+      if (current) {
+        setRecords(result[path]);
+        setTeams(result.projects);
+      }
+    })
       .catch(problem => { if (current) setError(problem.message); });
     return () => { current = false; };
   }, [api, path, revision]);
@@ -131,10 +182,10 @@ function Directory({ api, page, status }) {
   const [index, setIndex] = useState(0);
   const [order, setOrder] = useState('asc');
   const [available, setAvailable] = useState(status==='open');
-  const teams = demoApi.snapshot().projects;
+
   const matches = (records ?? []).filter(record => {
     const data = projects ? [record.projectName, record.clientName] : [record.name, record.email, record.designation];
-    if (available && (projects ? record.status === 'COMPLETED' || (record.members?.length ?? 0) >= record.maxTeamSize
+    if (available && (projects ? record.status === 'COMPLETED' || (record.assignedEmployeeCount) >= record.maxTeamSize
       : teams.some(p => p.status!=='COMPLETED' && p.members.includes(record.id)))) return false;
     return (!filter || record.status === filter)
       && data.some(value => value?.toLowerCase().includes(search.trim().toLowerCase()));
@@ -182,13 +233,14 @@ function Directory({ api, page, status }) {
             {projects ? <>
               <td>{record.projectName}<small>{record.clientName || 'No client'}</small></td>
               <td><Badge value={record.status}/></td><td>{record.startDate}</td>
-              <td>{number.format(record.budget)}</td><td>{record.members?.length ?? 0} / {record.maxTeamSize}
-                <progress value={record.members?.length ?? 0} max={record.maxTeamSize}/></td>
+              <td>{number.format(record.budget)}</td><td>{record.assignedEmployeeCount} / {record.maxTeamSize}
+                <progress value={record.assignedEmployeeCount} max={record.maxTeamSize}/></td>
             </> : <>
               <td><div className="identity"><Avatar name={record.name}/><div>{record.name}<small>{record.email}</small></div></div></td><td>{record.designation}</td><td>{number.format(record.salary)}</td>
             </>}
             <td><div className="actions">
               <a className="detail" href={`#assignments?${idKey}=${record[idKey]}`}>{projects ? 'Team' : 'Projects'}</a>
+              {!projects && <a className="detail" href={`#accounts?id=${record.id}`}>Login</a>}
               <button disabled={busy} aria-label={`Edit ${record[nameKey]}`} onClick={() => openForm(record)}>Edit</button>
               <button disabled={busy} className="remove" aria-label={`Delete ${record[nameKey]}`} onClick={() => openForm(record, true)}>Delete</button>
             </div></td>
@@ -242,7 +294,7 @@ function Allocations({ api }) {
       if (problem.status === 404) return null;
       throw problem;
     });
-    Promise.all([api('employees'), api('projects'), savedDraft]).then(async ([employees, projects, draft]) => {
+    Promise.all([api('employees'), projectsWithMembers(), savedDraft]).then(async ([employees, projects, draft]) => {
       if (!current) return;
       if (draft) {
         setEmployee(String(draft.employeeId));
@@ -351,14 +403,24 @@ function Allocations({ api }) {
 
 createRoot(document.getElementById('root')).render(<App/>);
 
-function SignIn({ enter }) {
-  const [email, setEmail] = useState('admin@example.com');
-  const [password, setPassword] = useState('demo');
-  const [error, setError] = useState('');
-  function submit(event) {
+function SignIn({ enter, initialError }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState(initialError);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event) {
     event.preventDefault();
-    try { enter(demoApi.login(email.trim().toLowerCase(), password)); }
-    catch (problem) { setError(problem.message); }
+
+    setError('');
+    setBusy(true);
+    try {
+      enter(await login(username.trim(), password));
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setBusy(false);
+    }
   }
   return <main className="welcome">
     <section className="cover">
@@ -377,39 +439,37 @@ function SignIn({ enter }) {
       </svg>
     </section>
     <form onSubmit={submit} className="access">
-      <small>LOCAL DEMO</small><h2>Sign in to TeamFlow</h2>
-      <div className="roles">{['admin','maya'].map(role=><button type="button" key={role}
-        aria-pressed={email===role+'@example.com'} onClick={()=>{setEmail(role+'@example.com');setPassword('demo');setError('');}}>
-        {role==='admin'?'Administrator':'Employee'}</button>)}</div>
-      <label className="field">Email<input required type="email" autoComplete="off" value={email} onChange={e=>setEmail(e.target.value)}/></label>
-      <label className="field">Password<input required type="password" autoComplete="off" value={password} onChange={e=>setPassword(e.target.value)}/></label>
-      <Feedback error={error}/><button className="primary">Sign in →</button>
-      <small>Use sample credentials only. Refreshing resets all changes.</small>
+      <h2>Sign in to TeamFlow</h2>
+      <label className="field">Username or email<input required autoComplete="username" value={username} onChange={e=>setUsername(e.target.value)}/></label>
+      <label className="field">Password<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)}/></label>
+      <Feedback error={error}/>
+
+      <button className="primary" disabled={busy}>
+        {busy ? 'Signing in…' : 'Sign in →'}
+      </button>
     </form>
   </main>;
 }
 
-function Employee({ user, logout }) {
-  const { employees, projects } = demoApi.snapshot();
-  const employee = employees.find(e=>e.id===user.id);
-  const mine = projects.filter(p=>p.members.includes(user.id));
-  const [change,setChange] = useState(user.temporary);
+function Employee({ user, logout, endSession, sessionError, employee, mine }) {
+  const [change,setChange] = useState(user.passwordChangeRequired);
   const [error,setError] = useState('');
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    try { demoApi.change(user.id,data.get('current'),data.get('next')); logout(); }
+    try { await changePassword(data.get('current'),data.get('next')); endSession(); }
     catch (problem) { setError(problem.message); }
   }
   return <><header className="topbar"><div className="shell bar"><span className="brand"><span className="mark"><i/><i/><i/><i/></span>TeamFlow</span><span className="muted">Employee workspace</span><button className="mode" onClick={logout}>Sign out</button></div></header>
   <main className="shell">
-    <Heading title={change?'Change password':employee.name} description={change?'Use a fictional password. You’ll sign in again after saving.':employee.designation}>
+    <Feedback error={sessionError}/>
+    <Heading title={change?'Change password':employee.name} description={change?'You’ll sign in again after saving.':employee.designation}>
       <Avatar name={employee.name}/></Heading>
     {change ? <form className="panel inset stack" onSubmit={submit}>
       <label className="field">Current password<input name="current" type="password" required/></label>
       <label className="field">New password<input name="next" type="password" required minLength="12" placeholder="At least 12 characters"/></label>
       <Feedback error={error}/><button className="primary">Save and sign out</button>
-      {!user.temporary && <button type="button" onClick={()=>setChange(false)}>Cancel</button>}
+      {!user.passwordChangeRequired && <button type="button" onClick={()=>setChange(false)}>Cancel</button>}
     </form> : <div className="allocation">
       <section className="panel inset stack"><h2>My profile</h2><div><small>Email</small>{employee.email}</div>
         <div><small>Salary</small>{number.format(employee.salary)}</div><button onClick={()=>setChange(true)}>Change password</button></section>
@@ -421,23 +481,47 @@ function Employee({ user, logout }) {
   </main></>;
 }
 
-function Accounts() {
-  const [records, setRecords] = useState(demoApi.snapshot().employees);
+function Accounts({records, setRecords}) {
+  const [error,setError] = useState('');
+  const [busy,setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const id = new URLSearchParams(location.hash.split('?')[1]).get('id');
+  const rows = id ? records.filter(e => String(e.id) === id) : records;
+  async function update(event, employee) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const enabled = !employee.enabled;
+      let accountId = employee.accountId;
+      if (accountId == null) {
+        const initialPassword = new FormData(event.currentTarget).get('password');
+        const result = await createLogin(employee.id, initialPassword);
+        accountId = result.accountId;
+        setNotice(`Login created for ${employee.email}. The employee must change the temporary password at first sign-in.`);
+      } else {
+        await api(`admin/accounts/${accountId}/status`, 'PATCH', {enabled});
+      }
+      setRecords(rows => rows.map(e => e.id === employee.id ? {...e, accountId, enabled} : e));
+    } catch (problem) { setError(problem.message); }
+    finally { setBusy(false); }
+  }
   return <><Heading title="Accounts" description="Control employee sign-in access. New users change their password at first sign-in."/>
-    <section className="panel inset">{!records.length && <p>Add an employee first.</p>}
-    {records.map(e=><form key={e.id} className="review-item review-title" onSubmit={event=>{
-      event.preventDefault();
-      demoApi.toggle(e.id,new FormData(event.currentTarget).get('password'));
-      setRecords(demoApi.snapshot().employees);
-    }}><div className="identity"><Avatar name={e.name}/><div><strong>{e.name}</strong><small>{e.email}</small></div></div>
-      <div className="actions">{e.enabled==null ? <input name="password" type="password" aria-label="Temporary demo password" required minLength="12" placeholder="Temporary password"/> :
+    {id && <a className="detail" href="#accounts">View all accounts</a>}
+    <Feedback error={error} notice={notice}/>
+    <section className="panel inset">{!rows.length && <p>{id ? 'Employee not found.' : 'Add an employee first.'}</p>}
+    {rows.map(e=><form key={e.id} className="review-item review-title" onSubmit={event=>update(event,e)}><div className="identity"><Avatar name={e.name}/><div><strong>{e.name}</strong><small>{e.email}</small></div></div>
+      <div className="actions">{e.enabled==null ? <label className="field">Temporary password
+        <input name="password" autoComplete="new-password" type="password" required minLength="12" placeholder="At least 12 characters"/>
+      </label> :
         <Badge value={e.enabled?'ACTIVE':'BLOCKED'}/>}
-      <button>{e.enabled==null?'Create login':e.enabled?'Disable':'Enable'}</button></div></form>)}</section></>;
+      <button disabled={busy}>{e.enabled==null?'Create login':e.enabled?'Disable':'Enable'}</button></div></form>)}</section></>;
 }
 
-function Assignments() {
+function Assignments({data,setData}) {
   const query = new URLSearchParams(location.hash.split('?')[1]);
-  const [data,setData] = useState(demoApi.snapshot);
+  const [error,setError] = useState('');
   const [employee,setEmployee] = useState(query.get('id') || '');
   const [project,setProject] = useState(query.get('projectId') || '');
   const [search,setSearch] = useState('');
@@ -446,6 +530,7 @@ function Assignments() {
     .flatMap(p=>data.employees.filter(e=>p.members.includes(e.id) && (!employee || e.id===Number(employee)))
       .map(e=>({p,e}))).filter(({p,e})=>[p.projectName,e.name].some(s=>s.toLowerCase().includes(search.trim().toLowerCase())));
   return <><Heading title="Manage assignments" description="Inspect project teams and individual workloads."><a className="detail" href="#allocations">New allocation →</a></Heading>
+    <Feedback error={error}/>
     <section className="panel"><div className="toolbar">
       <input type="search" placeholder="Search assignments" aria-label="Search assignments" value={search} onChange={e=>setSearch(e.target.value)}/>
       <select aria-label="Employee" value={employee} onChange={e=>setEmployee(e.target.value)}><option value="">All employees</option>
@@ -458,10 +543,14 @@ function Assignments() {
     {!rows.length && <p className="inset">No matching assignments.</p>}
     {rows.map(({p,e})=><div key={p.projectId+'-'+e.id} className="assignmentRow">
       <div className="identity"><Avatar name={e.name}/><strong>{e.name}</strong></div><span>{p.projectName}</span>
-      <div className="actions"><Badge value={p.status}/><button onClick={()=>{
+      <div className="actions"><Badge value={p.status}/><button onClick={async ()=>{
         if(window.confirm(`Remove ${e.name} from ${p.projectName}?`)){
-          demoApi.remove(p.projectId,e.id);
-          setData(demoApi.snapshot());
+          setError('');
+          try {
+            await api(`projects/${p.projectId}/employees/${e.id}`, 'DELETE');
+            setData(prev => ({...prev, projects: prev.projects.map(item =>
+              item.projectId === p.projectId ? {...item, members:item.members.filter(id=>id!==e.id)} : item)}));
+          } catch (problem) { setError(problem.message); }
         }
       }}>Unassign</button></div></div>)}</section></>;
 }

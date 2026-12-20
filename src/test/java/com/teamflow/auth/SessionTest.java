@@ -105,6 +105,39 @@ class SessionTest extends AbstractPostgresIntegrationTest {
             "select count(*) from user_accounts where not password_change_required and session_version=0",Integer.class));
     }
 
+    @Test @org.springframework.transaction.annotation.Transactional
+    void legacyRoleConstraintUpgradesAndAllowsEmployeeLogin() throws Exception {
+        jdbc.execute("create temporary table user_accounts(role text check(role in ('ADMIN','Employee'))) on commit drop");
+        jdbc.execute("insert into user_accounts values ('ADMIN'), ('Employee')");
+        var script = new org.springframework.core.io.ClassPathResource("db/migration/V2__employee_role.sql");
+        for (int i = 0; i < 2; i++) {
+            org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(
+                org.springframework.jdbc.datasource.DataSourceUtils.getConnection(jdbc.getDataSource()), script);
+        }
+        jdbc.execute("insert into user_accounts values ('EMPLOYEE')");
+        org.junit.jupiter.api.Assertions.assertEquals(2, jdbc.queryForObject(
+            "select count(*) from user_accounts where role='EMPLOYEE'", Integer.class));
+        org.junit.jupiter.api.Assertions.assertEquals(1, jdbc.queryForObject(
+            "select count(*) from user_accounts where role='ADMIN'", Integer.class));
+    }
+
+    @Test void adminCanProvisionOnlyOnce() throws Exception {
+        accounts.save(new UserAccount("provisioner",encoder.encode("secret"),Role.ADMIN,true,null));
+        var session = login("provisioner","secret");
+        var employee = employees.save(new com.teamflow.employee.entity.Employee(
+            "Provision","provision@example.org","QA",java.math.BigDecimal.TEN));
+        String url = "/api/admin/employees/" + employee.getId() + "/account";
+        String body = "{\"initialPassword\":\"initial-secret\"}";
+        mvc.perform(post(url).session(session).with(csrf()).contentType("application/json").content(body))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.accountId").isNumber());
+        mvc.perform(post(url).session(session).with(csrf()).contentType("application/json").content(body))
+            .andExpect(status().isConflict()).andExpect(jsonPath("$.message").value(
+                "This employee already has a login. Refresh Accounts to see its status."));
+        mvc.perform(get("/api/admin/accounts").session(session))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[*].passwordHash").doesNotExist());
+        employeeService.deleteEmployeeById(employee.getId());
+    }
+
     @Test void browserTokenAndSessionRotation() throws Exception {
         accounts.save(new UserAccount("browser",encoder.encode("browser-test"),Role.ADMIN,true,null));
         var result=mvc.perform(get("/api/auth/csrf")).andReturn();
