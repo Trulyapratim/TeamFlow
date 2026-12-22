@@ -1,0 +1,10 @@
+.git
+.idea
+.env
+.env.*
+target/
+**/target/
+**/node_modules/
+**/dist/
+*.dump
+*.log
