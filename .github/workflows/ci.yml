@@ -82,7 +82,11 @@ jobs:
         run: docker build -t teamflow-frontend:ci ./frontend
 
       - name: Validate Nginx configuration
-        run: docker run --rm --entrypoint nginx teamflow-frontend:ci -t
+        run: |
+          docker run --rm \
+            --add-host backend:127.0.0.1 \
+            --entrypoint nginx \
+            teamflow-frontend:ci -t
 
       - name: Validate Compose configuration
         env:
