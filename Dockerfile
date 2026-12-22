@@ -24,6 +24,11 @@ RUN groupadd --gid 10001 teamflow \
 COPY --from=build --chown=10001:10001 \
     /workspace/target/*.jar app.jar
 
+# HTTP client for container health checks
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 USER teamflow
 
 EXPOSE 8080

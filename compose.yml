@@ -38,6 +38,15 @@ services:
       TEAMFLOW_ADMIN_USERNAME: ${TF_ADMIN_USERNAME:?Admin username required}
       TEAMFLOW_ADMIN_PASSWORD: ${TF_ADMIN_PASSWORD:?Admin password required}
 
+
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health/readiness" ]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+
+
     depends_on:
       db:
         condition: service_healthy
@@ -52,8 +61,7 @@ services:
       - "127.0.0.1:18081:80"
     depends_on:
       backend:
-        condition: service_started
-
+        condition: service_healthy
 
 volumes:
   db_data:
