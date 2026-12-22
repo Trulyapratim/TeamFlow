@@ -34,9 +34,6 @@ services:
       DB_USERNAME: teamflow_lab
       DB_PASSWORD: ${TF_DB_PASSWORD:?DB password required}
 
-      TEAMFLOW_BOOTSTRAP: "true"
-      TEAMFLOW_ADMIN_USERNAME: ${TF_ADMIN_USERNAME:?Admin username required}
-      TEAMFLOW_ADMIN_PASSWORD: ${TF_ADMIN_PASSWORD:?Admin password required}
 
 
     healthcheck:
