@@ -50,12 +50,15 @@ class ProjectConcurrencyIntegrationTest extends AbstractPostgresIntegrationTest 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+
     @BeforeEach
     void cleanDatabase() {
         jdbcTemplate.update("DELETE FROM employee_project");
+        jdbcTemplate.update("DELETE FROM user_accounts");
         employeeRepository.deleteAll();
         projectRepository.deleteAll();
     }
+
 
     @RepeatedTest(10)
     @Timeout(value = 30, unit = TimeUnit.SECONDS)
