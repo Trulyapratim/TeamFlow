@@ -1,0 +1,10 @@
+
+# Use only when initializing an administrator in a fresh database.
+# Never include this file in normal application startup.
+
+services:
+  backend:
+    environment:
+      TEAMFLOW_BOOTSTRAP: "true"
+      TEAMFLOW_ADMIN_USERNAME: ${TF_ADMIN_USERNAME:?Bootstrap username required}
+      TEAMFLOW_ADMIN_PASSWORD: ${TF_ADMIN_PASSWORD:?Bootstrap password required}
