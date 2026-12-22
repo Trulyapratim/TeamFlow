@@ -61,3 +61,32 @@ jobs:
 
       - name: Build React application
         run: npm run build
+
+  docker:
+    name: Docker Image Builds
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Build backend image
+        run: docker build -t teamflow-backend:ci .
+
+      - name: Verify backend image
+        run: |
+          docker run --rm --entrypoint sh teamflow-backend:ci \
+            -c 'test -r /app/app.jar && java -version'
+
+      - name: Build frontend image
+        run: docker build -t teamflow-frontend:ci ./frontend
+
+      - name: Validate Nginx configuration
+        run: docker run --rm --entrypoint nginx teamflow-frontend:ci -t
+
+      - name: Validate Compose configuration
+        env:
+          TF_DB_PASSWORD: ci-test-only
+          TF_ADMIN_USERNAME: ci-admin
+          TF_ADMIN_PASSWORD: ci-test-only-password
+        run: docker compose -f compose.yml config --quiet
