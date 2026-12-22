@@ -29,6 +29,10 @@ public class SecurityConfig {
                 .accessDeniedHandler((q,r,e)->reject(r,403)))
             .authorizeHttpRequests(auth->auth
                 .requestMatchers("/api/auth/csrf","/api/auth/login").permitAll()
+                    .requestMatchers(
+                            "/actuator/health",
+                            "/actuator/health/**"
+                    ).permitAll()
                 .requestMatchers("/api/admin/**","/api/employees/**","/api/projects/**").hasRole("ADMIN")
                 .requestMatchers("/api/employee/**").hasRole("EMPLOYEE")
                 .anyRequest().authenticated()).build();
