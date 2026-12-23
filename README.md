@@ -5,7 +5,24 @@
 
 TeamFlow helps team leads assign employees to projects without exceeding team limits. An administrator can review several assignments together and confirm them in one transaction. Employees sign in to see their own profile and projects.
 
-[Run locally](#run-locally) · [Try an allocation](#try-an-allocation) · [Architecture](#architecture) · [API guide](#api-guide) · [Tests](#tests) · [Build history](#build-history)
+**[Live demo](https://teamflow-demo-urmr.onrender.com/)** · [Run locally](#run-locally) · [Try an allocation](#try-an-allocation) · [Architecture](#architecture) · [API guide](#api-guide) · [Tests](#tests) · [Build history](#build-history)
+
+The hosted demo requires sign-in and may take a moment to wake up after inactivity. To try the full admin workflow with your own account, [run TeamFlow locally](#run-locally).
+
+![TeamFlow dashboard showing two active projects, one open place and the employees assigned to each team](docs/screenshots/dashboard.webp)
+
+<details>
+<summary>View the allocation and sign-in screens</summary>
+
+**Employee allocation** · The assignment to teamFlow filled its last place. The project is now disabled for further selection, while Demo still has one opening.
+
+![Allocation confirmation with one fully staffed project and one project still accepting employees](docs/screenshots/allocation.webp)
+
+**Sign-in** · Administrators and employees use the same form. Their account determines which workspace opens.
+
+![TeamFlow sign-in form with username or email and password fields](docs/screenshots/sign-in.webp)
+
+</details>
 
 ## What happens when two admins want the last seat?
 
