@@ -1,0 +1,77 @@
+
+name: teamflow-prod
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teamflow_prod
+      POSTGRES_USER: teamflow_prod
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teamflow_prod -d teamflow_prod"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  backend:
+    build: .
+    image: teamflow-backend:prod
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/teamflow_prod
+      DB_USERNAME: teamflow_prod
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
+    secrets:
+      - source: db_password
+        target: spring.datasource.password
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: teamflow-frontend:prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      TF_DOMAIN: ${TF_DOMAIN:?Production domain required}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+
+secrets:
+  db_password:
+    file: ./.secrets/db_password
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
