@@ -1,6 +1,7 @@
 package com.teamflow.security;
 
 import org.springframework.context.annotation.*;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -35,6 +36,13 @@ public class SecurityConfig {
                     ).permitAll()
                 .requestMatchers("/api/admin/**","/api/employees/**","/api/projects/**").hasRole("ADMIN")
                 .requestMatchers("/api/employee/**").hasRole("EMPLOYEE")
+                    .requestMatchers(
+                            HttpMethod.GET,
+                            "/",
+                            "/index.html",
+                            "/assets/**",
+                            "/favicon.ico"
+                    ).permitAll()
                 .anyRequest().authenticated()).build();
     }
 }
