@@ -128,6 +128,39 @@ flowchart TD
 | [Role-based access](src/main/java/com/teamflow/security/SecurityConfig.java) | Spring Security separates administrator operations from employee self-service. Employee lookups use the signed-in identity. Passwords are hashed with BCrypt. |
 | [Versioned migrations](src/main/resources/db/migration/) | Flyway applies schema changes at startup. Hibernate validates the result. Readiness includes database connectivity. |
 
+### Data model
+
+Each row in `employee_project` assigns one employee to one project. The [Flyway baseline](src/main/resources/db/migration/B2__baseline_schema.sql) also allows an account to exist without an employee record. Only the fields relevant to allocation and sign-in are shown.
+
+```mermaid
+erDiagram
+    employees ||--o{ employee_project : joins
+    project ||--o{ employee_project : includes
+    employees |o--o| user_accounts : links
+    employees {
+        bigint id PK
+        varchar email UK
+    }
+    employee_project {
+        bigint employee_id FK
+        bigint project_id FK
+    }
+    project {
+        bigint id PK
+        varchar project_name
+        integer max_team_size
+        varchar status
+    }
+    user_accounts {
+        bigint id PK
+        bigint employee_id FK,UK
+        varchar username UK
+        varchar role
+    }
+```
+
+**Why lock the project row?** A unique constraint on `(project_id, employee_id)` prevents duplicate membership. Two different employees can still compete for the same opening. Locking the project serializes those confirmations so the second request sees the updated headcount. The trade-off is that competing requests may wait for the first transaction to finish.
+
 ### Inside a confirmation
 
 ```mermaid
